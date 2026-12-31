@@ -16,7 +16,7 @@ button:disabled {opacity:.48;cursor:default}
 button:focus-visible,textarea:focus-visible,summary:focus-visible,input:focus-visible {outline:3px solid #388462;outline-offset:2px}
 #lang,.outline {border:1px solid #cbd9d0;font-size:14px;background:white;padding:8px 14px}
 .play {font-size:11px;margin-right:10px}
-.intro {margin:34px 0 26px;flex-wrap:wrap}
+.intro {margin:25px 0 22px;flex-wrap:wrap}
 h1 {font-size:clamp(28px,3vw,39px);letter-spacing:-1.45px;font-weight:650;line-height:1.2}
 .intro p {color:var(--muted);margin-top:8px}
 .grid {display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
@@ -37,15 +37,86 @@ input {accent-color:#21644b;width:16px;height:16px;margin:0}
 .primary {background:var(--green);color:white;width:100%;padding:11px 18px;min-height:48px;justify-content:center;gap:15px}
 .primary:hover:enabled {background:#093d2c}
 .route,#flow,.editor {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.route {justify-content:space-between;padding:15px 20px;margin-bottom:20px;border-radius:14px;background:#193e34;color:white}
+.board {background:#153a32;color:white;margin-bottom:20px;border-radius:17px;padding:18px 24px}
+.route {justify-content:space-between;gap:12px 24px}
+.route h2 {font-size:18px}
+#flow {margin-right:auto;gap:9px}
 #flow span {font-size:13px;font-weight:600}
 #flow b {font-weight:500;color:#a6e5bb}
 #flow .team {background:#30564b;padding:6px 12px;border-radius:8px;color:#dcffdb}
-#plan {color:#dcffdb;font-size:13px;border:1px solid #6c907e}
-#plan:hover:enabled {background:#325948}
+.route button,.controls button {color:#dcffdb;font-size:13px;border:1px solid #6c907e}
+.board button:hover:enabled {background:#325948}
+.board :focus-visible {outline-color:#a0f4bd}
+.actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#compare {display:flex;align-items:center;gap:9px;background:var(--green);color:white;border-color:var(--green)}
+#compare:hover {background:#093d2c}
+#compare svg {width:17px;color:#c3ffab}
+#fileError:not(:empty) {margin-top:12px;color:#ffdbab;font-size:13px}
+.lane {display:grid;grid-template-columns: minmax(110px,19%) minmax(0,1fr) 92px 110px;gap:12px;align-items:center;font-size:14px}
+.scale,.lane-name small,.counter,.timing {font:12px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#c2dbd1}
+.scale {margin-top:16px;margin-bottom:4px}
+.ticks {display:flex;justify-content:space-between}
+.lanes {max-height:350px;overflow:auto;scrollbar-color:#658879 transparent}
+.lanes .lane {min-height:33px;border-top:1px solid #ffffff15}
+.lane-name {overflow-wrap:anywhere;font-weight:600;padding:4px 0}
+.lane-name small {display:block;font-size:11px}
+.rail {position:relative;height:100%;background:repeating-linear-gradient(90deg,#ffffff21 0 1px,transparent 1px 10%);border-right:1px solid #ffffff21}
+.interval {position:absolute;top:50%;transform:translateY(-50%);height:12px;min-width:4px;background:var(--signal);border-radius:4px}
+.timing {text-align:right}
+.state {color:var(--signal);font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;justify-content:flex-end}
+.state:before {content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+.lane {--signal:#adedae}
+[data-state="attention"] {--signal:#ffd294}
+[data-state="active"] {--signal:#85ddff}
+[data-state="active"] .interval {width:6px!important;box-shadow:0 0 9px #85ddff}
+[data-state="idle"] {--signal:#adcac3}
+[data-state="blocked"],[data-state="failed"],[data-state="refused"],[data-state="timeout"] {--signal:#ffb1a3}
+[data-state="idle"] .interval,[data-state="blocked"] .interval {display:none}
+.controls {display:flex;gap:16px;align-items:center;border-top:1px solid #ffffff26;padding-top:13px;margin-top:3px}
+.controls button {min-width:120px;padding:5px 12px}
+.controls input {min-width:20px;flex:1;cursor:pointer;accent-color:#b9f4ab}
+.counter {min-width:168px;text-align:right}
+#external {width:min(980px,95%)}
+#external .board {margin-bottom:10px}
+#bench {width:min(560px,95%)}
+#bench .heading {margin-bottom:7px}
+#bench .actions {margin-top:16px}
+#measure {flex:1;min-width:135px}
+.comparison {padding:9px 0;font-size:14px;border-top:1px solid var(--line)}
+#bench {padding:20px 24px}
+#bench .overview {padding:10px 14px}
+#bars {margin:15px 0 6px}
+.bar-pair {display:grid;grid-template-columns:120px 1fr 32px;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.bar-pair strong {text-align:right;font-variant-numeric:tabular-nums}
+.gauge,.gauge div {height:9px;border-radius:3px;background:#ebf0ec}
+.gauge .direct {background:#92a5a2}
+.gauge .via {background:#257958}
 .editor {font-size:14px;margin:0 0 20px;gap:8px;cursor:pointer;flex-wrap:nowrap}
 .editor input {flex-shrink:0}
-@media (max-width:620px) {.route{padding:14px}#flow{gap:7px}#flow .team{padding:4px 7px}}
+@media (max-width:850px) {
+  #flow {order:3} .board {padding:16px}
+  .lane {grid-template-columns:minmax(76px,20%) 1fr 66px 99px;gap:8px}
+}
+@media (max-width:620px) {
+  #flow {gap:6px}#flow .team{padding:3px 6px}#flow span{font-size:12px}
+  .board {padding:14px}.controls {gap:8px;flex-wrap:wrap}
+  .counter {min-width:0;font-size:11px}
+  .controls input {flex-basis:100%;order:3}
+  .controls button {margin-right:auto;min-width:0}
+  .lane {grid-template-columns:minmax(70px,24%) 1fr 60px;gap:3px 8px;font-size:13px}
+  .lane-name,.rail {grid-row:span 2}
+  .state,.timing {font-size:11px;overflow-wrap:anywhere}
+  .state:before {display:none}
+  .ticks span:nth-child(2) {display:none}
+  .state {font-size:10px}
+  .scale span {white-space:nowrap}
+  .lane-name small {font-size:10px}
+  .actions {gap:6px}.actions .outline {font-size:13px;padding:8px}
+  .route {gap:9px}
+  #external,#bench {padding:14px}
+  .bar-pair {grid-template-columns:104px 1fr 25px;font-size:12px}
+  .route button {font-size:12px}
+}
 .primary span+span {font-size:20px;line-height:1}
 .message {color:#96341c;font-size:13px}
 .message:not(:empty) {margin-top:12px}

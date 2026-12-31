@@ -41,6 +41,9 @@ class CommandTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             for args in [
                 ["--provider", "openai"],
+                ["--provider", "agents", "--allow-remote"],
+                ["--provider", "agents", "--model", "offline"],
+                ["--provider", "agents", "--model", "offline", "--allow-remote"],
                 ["--allow-remote"],
                 ["--provider", "openai", "--model", "example"],
                 ["--provider", "openai", "--allow-remote", "--model", "example"],
@@ -52,6 +55,14 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(invoke("review", str(self.file))[0], 2)
         self.assertEqual(invoke("review", str(self.file.parent))[0], 2)
         self.assertEqual(invoke("studio", "--port", "-1")[0], 2)
+
+    def test_benchmark_output_and_limits(self):
+        self.assertIn("Coordinated", invoke("benchmark", "--rounds", "1")[1])
+        report = json.loads(invoke("benchmark", "--rounds", "2", "--json")[1])
+        self.assertEqual(report["rounds"], 2)
+        self.assertEqual(report["scenarios"][0]["requests"], 24)
+        for value in ("0", "101"):
+            self.assertEqual(invoke("benchmark", "--rounds", value)[0], 2)
 
     def test_sanitize_terminal_control_characters(self):
         self.file.write_text("\x1b[31mTODO", encoding="utf-8")
@@ -93,7 +104,7 @@ class StudioTests(unittest.TestCase):
         return response.status, response.read(), response.headers
 
     def test_static_assets(self):
-        for path in ("/?lang=ru", "/app.js", "/app.css"):
+        for path in ("/?lang=ru", "/app.js", "/activity.js", "/app.css"):
             status, content, headers = self.request(path)
             self.assertEqual(status, 200)
             self.assertTrue(content)
@@ -118,6 +129,7 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(code, 200)
         result = json.loads(raw)
         self.assertEqual(result["stats"]["calls"], 2)
+        self.assertEqual([e["step"] for e in result["trace"]], ["clarity"] * 2 + ["summary"] * 2)
         self.assertEqual(parse_plan(result["plan"])[1].needs, ("clarity",))
         self.assertEqual(
             self.request("/api/review", json.dumps(doc | {"provider": "openai"}))[0], 400
@@ -125,3 +137,11 @@ class StudioTests(unittest.TestCase):
 
     def test_demo_route(self):
         self.assertEqual(json.loads(self.request("/api/demo", b"{}")[1])["stats"]["shared"], 1)
+
+    def test_benchmark_has_no_client_controlled_provider_or_load(self):
+        code, raw, _ = self.request("/api/benchmark", b"{}")
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(raw)["provider"], "local")
+        self.assertEqual(json.loads(raw)["rounds"], 10)
+        for body in (b'{"provider":"agents"}', b'{"rounds":100}', b'{"text":"sample"}'):
+            self.assertEqual(self.request("/api/benchmark", body)[0], 400)

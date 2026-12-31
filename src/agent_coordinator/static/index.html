@@ -6,6 +6,7 @@
   <title>Agent Coordinator</title>
   <link rel="stylesheet" href="/app.css">
   <script defer src="/app.js"></script>
+  <script defer src="/activity.js"></script>
 </head>
 <body>
 <header>
@@ -17,9 +18,24 @@
 <main class="wrap">
   <div class="intro">
     <div><h1 data-t="title"></h1><p data-t="subtitle"></p></div>
-    <button id="explain" class="outline"><span class="play" aria-hidden="true">▶</span><span data-t="explain"></span></button>
+    <div class="actions">
+      <button id="explain" class="outline"><span class="play" aria-hidden="true">▶</span><span data-t="explain"></span></button>
+      <button id="compare" class="outline"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14M3 10h10M3 16h6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span data-t="compare"></span></button>
+    </div>
   </div>
-  <div class="route"><div id="flow"></div><button id="plan" disabled data-t="plan"></button></div>
+  <section class="board">
+    <div class="route">
+      <h2 data-t="activity"></h2>
+      <div id="flow"></div>
+      <div class="actions">
+        <button id="importRun" data-t="importRun"></button>
+        <input type="file" id="runFile" accept=".json,application/json" hidden>
+        <button id="plan" disabled data-t="plan"></button>
+      </div>
+    </div>
+    <div id="activity"></div>
+    <p id="fileError" role="alert"></p>
+  </section>
   <div class="grid">
     <section>
       <div class="heading"><h2><label for="doc" data-t="doc"></label></h2>
@@ -46,8 +62,21 @@
       <p class="note" data-t="note"></p>
     </section>
   </div>
-  <footer><span data-t="privacy"></span><span>Agent Coordinator · 0.1.0</span></footer>
+  <footer><span data-t="privacy"></span><span>Agent Coordinator · 0.2.0</span></footer>
 </main>
+<dialog id="external" aria-labelledby="externalTitle">
+  <div class="heading"><h2 id="externalTitle" data-t="importedRun"></h2><button class="outline" id="closeRun" data-t="close"></button></div>
+  <div class="board" id="imported"></div>
+  <p data-t="readOnly"></p>
+</dialog>
+<dialog id="bench" aria-labelledby="benchTitle">
+  <div class="heading"><h2 id="benchTitle" data-t="compare"></h2><button class="outline" id="closeBench" data-t="close"></button></div>
+  <p data-t="method"></p>
+  <div id="bars"></div>
+  <div class="overview" id="benchStatus" role="status"></div>
+  <p data-t="caution"></p>
+  <div class="actions"><button id="measure" class="primary" data-t="again"></button><button id="exportBench" class="outline" disabled data-t="download"></button></div>
+</dialog>
 <dialog id="dialog" aria-labelledby="demoTitle">
   <div class="heading"><h2 id="demoTitle" data-t="explain"></h2><button id="close" class="outline" data-t="close"></button></div>
   <p data-t="story"></p>

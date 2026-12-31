@@ -18,6 +18,12 @@ from .core import (
     Superseded,
     TransientError,
 )
+from .trace import ExecutionTrace
+
+
+class RefusedReport(InvalidReport):
+    """The reviewer explicitly declined the request."""
+
 
 MAX_BYTES = 64_000
 QUESTIONS = {
@@ -127,6 +133,8 @@ def local_reviewers(language: str = "en") -> dict[str, Reviewer]:
 def _error_code(error: BaseException) -> str:
     if isinstance(error, TimeoutError):
         return "timeout"
+    if isinstance(error, RefusedReport):
+        return "refused"
     if isinstance(error, InvalidReport):
         return "invalid_report"
     if isinstance(error, BudgetExceeded):
@@ -154,7 +162,10 @@ async def review_document(
     """Run an independent batch. Failures are isolated and never include exception text."""
     names = validate(text, checks, language)
     reviewers = local_reviewers(language) if handlers is None else handlers
-    async with Coordinator(reviewers, limit, timeout=attempt_timeout, max_calls=max_calls) as desk:
+    trace = ExecutionTrace()
+    async with Coordinator(
+        trace.track(reviewers, workflow=False), limit, timeout=attempt_timeout, max_calls=max_calls
+    ) as desk:
         desk.assign("document", revision, names, text)
         futures = [desk.submit("document", QUESTIONS[name], reviewer=name) for name in names]
         values = await asyncio.gather(*futures, return_exceptions=True)
@@ -168,5 +179,6 @@ async def review_document(
             "schema_version": 1,
             "revision": revision,
             "checks": results,
+            "trace": trace.events,
             "stats": asdict(desk.stats),
         }

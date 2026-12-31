@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Run one structured review per step through the optional OpenAI Agents SDK with `--provider agents`. The original Responses adapter and dependency-free local checks remain available.
+- Inspect measured callback intervals, dependencies and outcomes in Studio. Replay events, pause or open a saved CLI review locally.
+- Compare four reproducible workloads using `agent-coordinator benchmark` or the bilingual Call savings view. Each run checks report equality.
+- Review results gain an additive `trace` array. The Agents SDK adapter reports explicit model refusals as `refused`, blocking dependent steps.
+- Test both SDKs with simulated HTTP responses and run a local README link check on GitHub Actions.
+
 ## 0.1.0
 
 - Coordinate asynchronous reviewers with bounded concurrency, admission control, per-attempt deadlines and an optional invocation budget.

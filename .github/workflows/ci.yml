@@ -28,6 +28,7 @@ jobs:
       - run: python -m pip install --no-index --find-links dist agent-review-coordinator
       - run: python -m unittest discover -s tests -v
       - run: agent-coordinator demo
+      - run: agent-coordinator benchmark --rounds 2 --json
       - run: agent-coordinator review examples/guide.md --plan examples/review.json --json
       - run: python examples/agents.py
 
@@ -41,7 +42,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
-      - run: python -m pip install ".[openai]" "ruff==0.17.8" "mypy==2.5.0"
+      - run: python -m pip install ".[openai,agents]" "ruff==0.17.8" "mypy==2.5.0"
+      - run: python -c "from agent_coordinator.agents_sdk import agents_reviewers"
+      - name: Review Markdown links in the proposed README
+        run: agent-coordinator review README.md --checks links --fail-on-attention
+      - run: node --check src/agent_coordinator/static/app.js
+      - run: node --check src/agent_coordinator/static/activity.js
       - run: ruff check src tests examples
       - run: ruff format --check src tests examples
       - run: mypy src

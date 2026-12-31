@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from .benchmark import benchmark
 from .core import Reviewer
 from .demo import run_demo
 from .reviews import MAX_BYTES, QUESTIONS, review_document, validate
@@ -26,6 +27,9 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("demo", help="Run the offline handoff scenario (JSON)")
+    bench = commands.add_parser("benchmark", help="Compare local reviewer call counts")
+    bench.add_argument("--rounds", default=10, type=int, help="Rounds per scenario (1 to 100)")
+    bench.add_argument("--json", action="store_true", help="Write machine-readable results")
     studio = commands.add_parser(
         "studio", help="Start a local browser workspace without model calls"
     )
@@ -51,7 +55,7 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument(
         "--fail-on-attention", action="store_true", help="Return 1 if findings need review"
     )
-    check.add_argument("--provider", choices=["local", "openai"], default="local")
+    check.add_argument("--provider", choices=["local", "openai", "agents"], default="local")
     check.add_argument("--model", help="Explicit model supporting Structured Outputs")
     check.add_argument(
         "--allow-remote",
@@ -76,11 +80,11 @@ def _read(filename: str) -> str:
 
 
 async def _batch(args: argparse.Namespace) -> dict[str, Any]:
-    remote = args.provider == "openai"
+    remote = args.provider in ("openai", "agents")
     if remote and not (args.allow_remote and args.model and args.model.strip()):
         raise ValueError("OpenAI requires both --allow-remote and --model")
     if not remote and (args.allow_remote or args.model is not None):
-        raise ValueError("remote flags require --provider openai")
+        raise ValueError("remote flags require --provider openai or agents")
     if args.limit < 1 or not math.isfinite(args.timeout) or args.timeout <= 0:
         raise ValueError("limit and timeout must be positive")
     text = _read(args.file)
@@ -109,14 +113,17 @@ async def _batch(args: argparse.Namespace) -> dict[str, Any]:
     try:
         from openai import AsyncOpenAI
 
-        from .provider import openai_reviewers
+        if args.provider == "agents":
+            from .agents_sdk import agents_reviewers as factory
+        else:
+            from .provider import openai_reviewers as factory
     except ImportError as exc:
-        raise ValueError("install the optional openai extra") from exc
+        raise ValueError(f"install the optional {args.provider} extra") from exc
     async with AsyncOpenAI(
         base_url="https://api.openai.com/v1", max_retries=0, timeout=args.timeout
     ) as client:
         names = [s.reviewer for s in steps] if steps else checks
-        return await execute(openai_reviewers(client, args.model, args.lang, names))
+        return await execute(factory(client, args.model, args.lang, names))
 
 
 def _console(text: str) -> str:
@@ -134,6 +141,20 @@ def main(argv: list[str] | None = None) -> int:
             if not 0 <= args.port <= 65535:
                 raise ValueError("port must be between 0 and 65535")
             serve(args.port, args.lang, args.open)
+            return 0
+        if args.command == "benchmark":
+            data = asyncio.run(benchmark(args.rounds))
+            if args.json:
+                print(json.dumps(data, indent=2))
+            else:
+                print(f"Local reviewer calls, {args.rounds} rounds. All reports matched.")
+                print("Scenario      Direct   Coordinated   Saved   Reduction")
+                for row in data["scenarios"]:
+                    print(
+                        f"{row['scenario']:<12} {row['baseline_calls']:>7} "
+                        f"{row['coordinated_calls']:>13} {row['saved_calls']:>7} "
+                        f"{row['saved_percent']:>10.1f}%"
+                    )
             return 0
         if args.command == "demo":
             print(json.dumps(asyncio.run(run_demo()), indent=2))

@@ -7,6 +7,7 @@ from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 
+from .benchmark import benchmark
 from .demo import run_demo
 from .reviews import MAX_BYTES, QUESTIONS, validate
 from .workflow import Step, run_workflow
@@ -14,6 +15,7 @@ from .workflow import Step, run_workflow
 ASSETS = {
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
+    "/activity.js": ("activity.js", "text/javascript"),
     "/app.css": ("app.css", "text/css"),
 }
 
@@ -66,7 +68,7 @@ class Handler(BaseHTTPRequestHandler):
         ):
             self._reply(403)
             return
-        if self.path not in ("/api/review", "/api/demo"):
+        if self.path not in ("/api/review", "/api/demo", "/api/benchmark"):
             self._reply(404)
             return
         if (
@@ -83,7 +85,11 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(size).decode("utf-8"))
             if not isinstance(body, dict):
                 raise ValueError
-            if self.path == "/api/demo":
+            if self.path == "/api/benchmark":
+                if body:
+                    raise ValueError
+                result = asyncio.run(benchmark())
+            elif self.path == "/api/demo":
                 result = asyncio.run(run_demo())
             else:
                 if (

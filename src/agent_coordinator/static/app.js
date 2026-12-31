@@ -5,6 +5,16 @@ const labels = {
     plan: "Save workflow", editor: "Editor", merge: "Have an editor summarize the reviews", source:"Draft",
     title: "Document review", subtitle: "Check a draft with a team of local reviewers.",
     local: "Local rules · no API", explain: "Try a handoff", doc: "Source document",
+    compare: "Call savings", activity: "Agent activity", importRun: "Open report",
+    importedRun: "Recorded run", readOnly: "Local replay only. Opening a report never starts agents.",
+    badFile: "Choose a version 0.2 review JSON with a timeline (up to 8 MB).",
+    method: "Each round sends 12 requests to the same three local reviewers, first directly and then through the coordinator.",
+    caution: "The bars count reviewer calls. Token use, API fees and real-world traffic may differ.",
+    distinct: "All unique", pairs: "Two copies together", burst: "Four copies together", sequential: "Four separate waves",
+    direct: "Direct", via: "Coordinated", equal: "All reports matched", rounds: "rounds", saved: "saved",
+    replay: "Replay", pause: "Pause", resume: "Resume", event: "Event", idle: "Waiting",
+    active: "Running", blocked: "Blocked", failed: "Failed", refused: "Declined", timeout: "Timeout",
+    elapsed: "Elapsed", us: "µs", ms: "ms", seconds: "s", after: "After", at: "at",
     upload: "Open .txt or .md", sample: "Load example", team: "Reviewers",
     run: "Run review", report: "Review report", download: "Save JSON", rev: "Draft",
     dates: "Dates", links: "Links", clarity: "Clarity", pass: "Clear", attention: "Review",
@@ -23,7 +33,17 @@ const labels = {
   ru: {
     plan: "Скачать сценарий", editor: "Редактор", merge: "Передать результаты редактору для сводки", source:"Текст",
     title: "Проверка документа", subtitle: "Выберите, что проверить в тексте. Каждый исполнитель даст отдельный отчёт.",
-    local: "Локальные правила · без API", explain: "Как меняются исполнители", doc: "Исходный текст",
+    local: "Локальные правила · без API", explain: "Смена версии", doc: "Исходный текст",
+    compare: "Экономия вызовов", activity: "Работа агентов", importRun: "Открыть отчёт",
+    importedRun: "Запись проверки", readOnly: "Локальный просмотр. При открытии отчёта агенты не запускаются.",
+    badFile: "Выберите JSON отчёта версии 0.2 со шкалой событий до 8 МБ.",
+    method: "В каждом раунде три локальных исполнителя получают 12 запросов. Сначала напрямую, затем через координатор.",
+    caution: "Измеряются вызовы исполнителей. Расход токенов, плата за API и результаты на ваших задачах могут отличаться.",
+    distinct: "Все запросы разные", pairs: "По два одинаковых сразу", burst: "По четыре одинаковых сразу", sequential: "Четыре повтора по очереди",
+    direct: "Напрямую", via: "С координатором", equal: "Все отчёты совпали", rounds: "раундов", saved: "сэкономлено",
+    replay: "Воспроизвести", pause: "Пауза", resume: "Продолжить", event: "Событие", idle: "Ожидает",
+    active: "В работе", blocked: "Заблокирован", failed: "Ошибка", refused: "Отказ", timeout: "Тайм-аут",
+    elapsed: "Прошло", us: "мкс", ms: "мс", seconds: "с", after: "После", at: "на отметке",
     upload: "Открыть .txt или .md", sample: "Вернуть пример", team: "Что проверить",
     run: "Проверить текст", report: "Результаты", download: "Скачать JSON", rev: "Версия",
     dates: "Даты", links: "Ссылки", clarity: "Ясность", pass: "В порядке", attention: "Проверить",
@@ -58,6 +78,8 @@ function translate() {
   doc.placeholder = t.start;
 }
 function invalidate() {
+  clearActivity();
+  $("fileError").textContent = "";
   generation++;
   output = null;
   busy = false;
@@ -78,6 +100,7 @@ function changed() {
   invalidate();
 }
 function render(result) {
+  showActivity($("activity"), result);
   const rows = result.checks;
   const count = rows.filter(c => c.reviewer !== "editor" && c.report?.verdict === "attention").length;
   $("summary").replaceChildren(el("span", t.done + " · " + rows.filter(c => c.reviewer !== "editor" && c.status === "accepted").length),
@@ -109,6 +132,8 @@ async function request(path, data) {
 }
 async function review(scroll = false) {
   if ($("run").disabled) return;
+  clearActivity();
+  output = null;
   const token = ++generation;
   busy = true;
   $("run").disabled = $("save").disabled = $("plan").disabled = true;
@@ -178,16 +203,15 @@ $("file").onchange = async e => {
     changed();
   } catch { $("alert").textContent = t.size; }
 };
-function save(planOnly) {
-  if (!output) return;
+function downloadJSON(data, name) {
   const a = el("a", "");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(planOnly ? output.plan : output, null, 2)], {type:"application/json"}));
-  a.download = planOnly ? "workflow.json" : "review-v" + output.revision + ".json";
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:"application/json"}));
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-$("save").onclick = () => save(false);
-$("plan").onclick = () => save(true);
+$("save").onclick = () => output && downloadJSON(output, "review-v" + output.revision + ".json");
+$("plan").onclick = () => output && downloadJSON(output.plan, "workflow.json");
 $("editor").onchange = changed;
 doc.oninput = changed;
 doc.onkeydown = e => {
@@ -195,7 +219,9 @@ doc.onkeydown = e => {
 };
 document.querySelectorAll("fieldset input").forEach(input => input.onchange = changed);
 $("run").onclick = () => review(true);
-translate();
-doc.value = t.example;
-invalidate();
-review();
+document.addEventListener("DOMContentLoaded", () => {
+  translate();
+  doc.value = t.example;
+  invalidate();
+  review();
+});

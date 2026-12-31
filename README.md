@@ -6,6 +6,8 @@ Agent Coordinator is a Python library and command-line tool for coordinating
 asynchronous reviewers. Run independent agents in parallel, give an editor
 only the reports it needs and stop a late reply from replacing a newer answer.
 
+**New in 0.2.0** · [OpenAI Agents SDK](docs/guide.md#openai-agents-sdk) · [Replay a review](#replay-a-review) · [Measure call savings](#measure-call-savings)
+
 [Русская инструкция](README.ru.md) · [Python API and workflow format](docs/guide.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ## Try it in a minute
@@ -24,6 +26,42 @@ needed. Stop the server with Ctrl+C. On Windows, `start-studio.cmd` starts the
 Russian interface directly from source. Switch languages in the top bar.
 
 ![Local workspace reviewing dates and links in a museum guide](docs/studio-en.jpg)
+
+## Replay a review
+
+Studio opens with a local review. Use **Replay** to step through the recorded
+calls, or drag the slider to see which reviewers were active when the editor
+received their findings. Each bar spans the measured start and finish of a
+callback. Playback slows down the events so short calls are visible.
+
+```sh
+agent-coordinator review examples/guide.md --plan examples/review.json --json > review-v1.json
+```
+
+Use **Open report** to inspect this file in Studio. The viewer can also read
+reports from the [OpenAI Agents SDK adapter](docs/guide.md#openai-agents-sdk).
+Opening a file runs no agents and sends no data to a provider.
+
+## Measure call savings
+
+Choose **Call savings** in Studio or run the same offline comparison.
+
+```sh
+agent-coordinator benchmark
+agent-coordinator benchmark --rounds 10 --json
+```
+
+| Synthetic workload, 10 rounds | Direct calls | Coordinated calls | Saved |
+| --- | ---: | ---: | ---: |
+| Distinct questions or assignments | 120 | 120 | 0% |
+| Two simultaneous copies of each request | 120 | 60 | 50% |
+| Four simultaneous copies of each request | 120 | 30 | 75% |
+| Four waves, each after the previous results | 120 | 120 | 0% |
+
+The [benchmark](src/agent_coordinator/benchmark.py) counts actual local callback
+starts and compares every delivered report with its direct equivalent. The
+amount saved depends on overlap. These measurements do not predict token usage,
+API bills or elapsed time. [Method and limits](docs/guide.md#benchmark-method).
 
 ## Why revisions matter
 
@@ -105,4 +143,4 @@ python -m unittest discover -s tests -v
 ```
 
 The optional SDK tests use an in-process transport and skip when the extra
-is absent. See [release notes](CHANGELOG.md) for the scope of version 0.1.0.
+is absent. See [release notes](CHANGELOG.md) for the scope of version 0.2.0.

@@ -11,6 +11,7 @@ from typing import Any
 
 from .core import Coordinator, Report, Reviewer
 from .reviews import _error_code, local_reviewers, validate
+from .trace import ExecutionTrace
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,7 +107,10 @@ async def run_workflow(
     by_name = {s.name: s for s in steps}
     tasks: dict[str, asyncio.Task[Report | None]] = {}
     rows: dict[str, dict[str, Any]] = {}
-    async with Coordinator(reviewers, limit, max_calls=max_calls, timeout=attempt_timeout) as desk:
+    trace = ExecutionTrace()
+    async with Coordinator(
+        trace.track(reviewers, workflow=True), limit, max_calls=max_calls, timeout=attempt_timeout
+    ) as desk:
 
         async def execute(step: Step) -> Report | None:
             row: dict[str, Any] = {
@@ -119,6 +123,7 @@ async def run_workflow(
             pairs = list(zip(step.needs, values, strict=True))
             blocked = [name for name, result in pairs if result is None]
             if blocked:
+                trace.mark(step.name, "blocked")
                 row.update(status="blocked", blocked_by=blocked)
                 return None
             inputs = tuple((name, report) for name, report in pairs if report is not None)
@@ -144,5 +149,6 @@ async def run_workflow(
             "schema_version": 1,
             "revision": revision,
             "checks": [rows[s.name] for s in steps],
+            "trace": trace.events,
             "stats": asdict(desk.stats),
         }

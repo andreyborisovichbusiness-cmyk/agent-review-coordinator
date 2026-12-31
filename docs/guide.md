@@ -6,7 +6,8 @@
 
 | Interface | Use it for | State |
 | --- | --- | --- |
-| `studio` | Trying built-in checks, exporting a plan | Current browser tab |
+| `studio` | Trying built-in checks, exporting a plan and replaying saved reviews | Current browser tab |
+| `benchmark` | Comparing local calls and verifying report equality | One experiment |
 | `review` | CI jobs, JSON reports and trusted plan files | One batch |
 | `review_document` | A batch of dates, links and clarity checks | One batch |
 | `run_workflow` | A graph of named agents with explicit dependencies | One immutable batch |
@@ -112,13 +113,13 @@ Use your own external cost controls for provider requests.
 
 Inputs are UTF-8 files of up to 64,000 bytes. Use `-` to read a document from
 standard input. The plan must be a separate trusted file. `--json` writes a
-versioned object with `schema_version`, `revision`, `checks` and `stats`.
+versioned object with `schema_version`, `revision`, `checks`, `stats` and `trace`.
 CLI and Studio results include `provider`. A report contains document excerpts.
 
 Each row contains `reviewer` and `status`. Workflow rows also carry `name` and
 `needs`. Only `accepted` rows contain `report`. Other statuses include `blocked`
 (with `blocked_by`), `timeout`, `invalid_report`, `transient_error`,
-`reviewer_error`, `budget_exhausted`, `superseded` and `cancelled`. Check the
+`reviewer_error`, `refused`, `budget_exhausted`, `superseded` and `cancelled`. Check the
 status before using a result. Stats count callback invocations separately from
 caller requests. Blocked steps never consume a call.
 
@@ -129,6 +130,58 @@ caller requests. Blocked steps never consume a call.
 | 2 | Invalid input, arguments or configuration |
 | 3 | One or more steps failed or were blocked, or a provider error occurred |
 | 130 | Interrupted by the operator |
+
+Our [GitHub Actions workflow](../.github/workflows/ci.yml) runs a simple document
+check against the proposed README on pushes and pull requests. The command
+`agent-coordinator review README.md --checks links --fail-on-attention` exits
+with code 1 if it finds an empty or placeholder Markdown destination. It
+does not visit links or require an API key.
+
+## Reading the timeline
+
+Each entry in `trace` has a `step` identifier, an `event` and an integer
+`at_us` offset from the batch's monotonic clock origin, in microseconds.
+In independent reviews the step ID is the reviewer name. Workflow events use
+the unique step name. The array preserves order even for identical timestamps.
+
+- `start` marks entry into the reviewer after acquiring a concurrency slot.
+- `finish` marks the end of the invocation, including errors and cancellation.
+  Look up the corresponding row in `checks` for the outcome.
+- `blocked` means a required input failed. There was no invocation.
+
+Studio uses these recorded offsets for its bars, with a minimum visible width
+for short calls. Replay advances one event at a time at a fixed pace. Local
+rules may run too quickly to overlap. Async reviewers can overlap when they
+yield to the event loop. There is no live connection back to the original run.
+Use **Open report** with review JSON from 0.2 (up to 8 MB), including CLI
+output from either provider. The file stays in the browser. A saved workflow
+contains only the plan and cannot be replayed as a run.
+
+## Benchmark method
+
+Run `agent-coordinator benchmark --rounds 10 --json` or call
+`await benchmark(rounds=10)` from `agent_coordinator.benchmark`. The command
+accepts 1–100 rounds. Studio uses exactly ten. Both paths use the same local
+rules for dates, links and clarity, the same sample texts, and two execution
+slots. Each round submits 12 requests per path for each scenario.
+
+| Scenario | Documents submitted to each reviewer in a round |
+| --- | --- |
+| `distinct` | A, B, C, D in one burst |
+| `pairs` | A, B, A, B in one burst |
+| `burst` | A, A, A, A in one burst |
+| `sequential` | A in each of four waves, waiting for all three answers between waves |
+
+The direct path invokes a callback per request. The coordinated path submits
+the entire burst before yielding to the event loop. It can share calls for
+the same assignment and exact question until completion. Every path counts
+callback entries. The benchmark checks each result in request order and
+verifies the counts against coordinator stats before reporting
+`100 × (baseline_calls − coordinated_calls) / baseline_calls`.
+
+No scenario contacts an API. Distinct named steps in a plan remain distinct
+even if they have identical text. A typical one-off plan may save zero calls.
+The benchmark does not measure model quality, cash savings or network speed.
 
 ## OpenAI
 
@@ -156,6 +209,53 @@ CLI sets `store=False`, disables SDK retries and limits each response to
 and [pricing](https://openai.com/api/pricing/) before use. A refusal or
 incomplete response fails the step. The workspace in your browser never
 invokes this adapter.
+
+## OpenAI Agents SDK
+
+The [Agents SDK adapter](../src/agent_coordinator/agents_sdk.py) is optional.
+Install it from a checkout. Apply the same model, data and billing precautions
+as above. The second command sends the example document to OpenAI.
+
+```sh
+python -m pip install ".[agents]"
+agent-coordinator review examples/guide.md --provider agents --plan examples/review.json --model MODEL_ID --allow-remote --max-calls 3 --json > review-v1.json
+```
+
+Each step builds a tool-free [Agent](https://openai.github.io/openai-agents-python/agents/)
+with a structured report type. The coordinator controls dependencies and
+concurrency. [Runner.run](https://openai.github.io/openai-agents-python/running_agents/)
+gets the original document and only the declared reports. It runs with
+`max_turns=1`, no session, SDK tracing disabled and the Responses model
+configured with `store=False` and a 1,500 output token limit. The CLI disables
+client retries. A refusal blocks dependent steps. The local timing array is
+independent of SDK tracing. Keep the report private if it contains excerpts.
+
+To share in-flight SDK work in a Python host, pass an authenticated
+`AsyncOpenAI` client configured with `max_retries=0`. The host is responsible
+for consent, client lifetime and provider charges.
+
+```python
+import asyncio
+
+from agent_coordinator import Coordinator
+from agent_coordinator.agents_sdk import agents_reviewers
+
+
+async def review_once(client, model, text):
+    reviewers = agents_reviewers(client, model, "en", ["dates"])
+    async with Coordinator(reviewers, max_calls=1, timeout=45) as desk:
+        desk.assign("guide", 1, "dates", text)
+        question = "Which dates are ambiguous?"
+        results = await asyncio.gather(
+            desk.submit("guide", question), desk.submit("guide", question)
+        )
+        return results, desk.stats
+```
+
+The offline [integration tests](../tests/test_provider.py) exercise the
+installed SDK with a simulated HTTP transport. They cover shared requests,
+structured reports, input boundaries, refusals, incomplete messages and
+provider errors. They do not test a live model.
 
 ## What to build on top
 

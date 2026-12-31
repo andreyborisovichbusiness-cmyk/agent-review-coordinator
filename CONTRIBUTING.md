@@ -10,11 +10,14 @@ reports.
 Use a virtual environment with Python 3.11 or newer. From a checkout run
 
 ```sh
-python -m pip install -e ".[openai]" "ruff==0.17.8" "mypy==2.5.0" build
+python -m pip install -e ".[openai,agents]" "ruff==0.17.8" "mypy==2.5.0" build
 python -m unittest discover -s tests -v
 ruff check src tests examples
 ruff format --check src tests examples
 mypy src
+agent-coordinator benchmark --rounds 2
+node --check src/agent_coordinator/static/app.js
+node --check src/agent_coordinator/static/activity.js
 python -m build
 ```
 
