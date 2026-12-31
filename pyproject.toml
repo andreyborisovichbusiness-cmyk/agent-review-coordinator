@@ -1,6 +1,6 @@
 [build-system]
-requires = ["uv_build>=0.9,<0.14"]
-build-backend = "uv_build"
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
 
 [project]
 name = "agent-review-coordinator"
@@ -20,9 +20,15 @@ openai = ["openai>=2.0,<4", "pydantic>=2,<3"]
 [project.scripts]
 agent-coordinator = "agent_coordinator.cli:main"
 
-[tool.uv.build-backend]
-module-name = "agent_coordinator"
-source-include = ["tests/*.py", "examples/*.md", "examples/*.py", "examples/*.json", "docs/*.md", "docs/*.jpg", "README.ru.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md", "start-studio.cmd"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_coordinator"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/agent_coordinator", "/tests/*.py", "/examples/*.md", "/examples/*.py",
+    "/examples/*.json", "/docs/*.md", "/docs/*.jpg", "/README.ru.md", "/CHANGELOG.md",
+    "/SECURITY.md", "/CONTRIBUTING.md", "/start-studio.cmd",
+]
 
 [tool.ruff]
 line-length = 100
