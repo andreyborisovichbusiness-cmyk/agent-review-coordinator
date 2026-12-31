@@ -1,0 +1,37 @@
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "agent-review-coordinator"
+version = "0.1.0"
+description = "Coordinate concurrent agent reviews, share duplicate work and reject stale answers."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Andrey Borisovich"}]
+keywords = ["asyncio", "agents", "orchestration", "document-review", "singleflight"]
+dependencies = []
+
+[project.optional-dependencies]
+openai = ["openai>=2.0,<4", "pydantic>=2,<3"]
+
+[project.scripts]
+agent-coordinator = "agent_coordinator.cli:main"
+
+[tool.uv.build-backend]
+module-name = "agent_coordinator"
+source-include = ["tests/*.py", "examples/*.md", "examples/*.py", "examples/*.json", "docs/*.md", "docs/*.jpg", "README.ru.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md", "start-studio.cmd"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "ASYNC"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/agent_coordinator"]

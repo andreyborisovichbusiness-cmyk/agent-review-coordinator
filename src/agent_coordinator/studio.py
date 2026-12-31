@@ -1,0 +1,131 @@
+"""Single-user local workspace. Only deterministic checks are reachable over HTTP."""
+
+import asyncio
+import json
+import webbrowser
+from dataclasses import asdict
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib.resources import files
+
+from .demo import run_demo
+from .reviews import MAX_BYTES, QUESTIONS, validate
+from .workflow import Step, run_workflow
+
+ASSETS = {
+    "/": ("index.html", "text/html"),
+    "/app.js": ("app.js", "text/javascript"),
+    "/app.css": ("app.css", "text/css"),
+}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server: ThreadingHTTPServer
+    server_version = "Coordinator"
+    sys_version = ""
+
+    def setup(self) -> None:
+        super().setup()
+        self.connection.settimeout(8)
+
+    def log_message(self, format: str, *args: object) -> None:
+        pass
+
+    def _reply(self, status: int, data: bytes = b"", mime: str = "application/json") -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", f"{mime}; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none'",
+        )
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _valid_host(self) -> bool:
+        return self.headers.get_all("Host") == [f"127.0.0.1:{self.server.server_port}"]
+
+    def do_GET(self) -> None:
+        if not self._valid_host():
+            self._reply(403)
+            return
+        asset = ASSETS.get(self.path.partition("?")[0])
+        if not asset:
+            self._reply(404)
+            return
+        name, mime = asset
+        self._reply(200, files("agent_coordinator").joinpath("static", name).read_bytes(), mime)
+
+    def do_POST(self) -> None:
+        if (
+            not self._valid_host()
+            or self.headers.get_all("Origin") != [f"http://{self.headers['Host']}"]
+            or self.headers.get("X-Review") != "local"
+        ):
+            self._reply(403)
+            return
+        if self.path not in ("/api/review", "/api/demo"):
+            self._reply(404)
+            return
+        if (
+            self.headers.get_content_type() != "application/json"
+            or "Transfer-Encoding" in self.headers
+        ):
+            self._reply(415)
+            return
+        try:
+            lengths = self.headers.get_all("Content-Length") or []
+            if len(lengths) != 1 or not 1 <= (size := int(lengths[0])) <= 6 * MAX_BYTES + 1024:
+                self._reply(413)
+                return
+            body = json.loads(self.rfile.read(size).decode("utf-8"))
+            if not isinstance(body, dict):
+                raise ValueError
+            if self.path == "/api/demo":
+                result = asyncio.run(run_demo())
+            else:
+                if (
+                    set(body) != {"text", "checks", "language", "revision", "editor"}
+                    or not isinstance(body["checks"], list)
+                    or type(body["editor"]) is not bool
+                ):
+                    raise ValueError
+                names = validate(body["text"], body["checks"], body["language"])
+                steps = [Step(name, name, QUESTIONS[name]) for name in names]
+                if body["editor"]:
+                    steps.append(
+                        Step(
+                            "summary",
+                            "editor",
+                            "Summarize the supplied reports and list unresolved findings.",
+                            tuple(names),
+                        )
+                    )
+                result = asyncio.run(
+                    run_workflow(
+                        body["text"],
+                        steps,
+                        revision=body["revision"],
+                        language=body["language"],
+                    )
+                )
+                result["provider"] = "local"
+                result["plan"] = {"steps": [asdict(step) for step in steps]}
+            self._reply(200, json.dumps(result, ensure_ascii=False).encode("utf-8"))
+        except (ValueError, KeyError, TypeError, RecursionError):
+            self._reply(400)
+
+
+def make_server(port: int = 0) -> ThreadingHTTPServer:
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+
+
+def serve(port: int, language: str, launch: bool) -> None:
+    with make_server(port) as server:
+        url = f"http://127.0.0.1:{server.server_port}/?lang={language}"
+        print(url, flush=True)
+        if launch:
+            webbrowser.open(url)
+        server.serve_forever()

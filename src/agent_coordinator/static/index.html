@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Coordinator</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="top wrap">
+    <strong class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#204839"/><path d="M10 19h4c6 0 3-9 10-9m-10 9c6 0 3 8 10 8" stroke="#dcfbd2" stroke-width="2" fill="none"/><circle cx="10" cy="19" r="3.5" fill="#adf286"/><circle cx="25" cy="10" r="3.5" fill="#fff"/><circle cx="25" cy="27" r="3.5" fill="#fff"/></svg>Agent Coordinator</strong>
+    <div class="tools"><span id="local" data-t="local"></span><button id="lang"></button></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1 data-t="title"></h1><p data-t="subtitle"></p></div>
+    <button id="explain" class="outline"><span class="play" aria-hidden="true">▶</span><span data-t="explain"></span></button>
+  </div>
+  <div class="route"><div id="flow"></div><button id="plan" disabled data-t="plan"></button></div>
+  <div class="grid">
+    <section>
+      <div class="heading"><h2><label for="doc" data-t="doc"></label></h2>
+      <button id="upload" class="link" data-t="upload"></button><input id="file" type="file" accept=".txt,.md,text/plain,text/markdown" hidden></div>
+      <div class="paper">
+        <textarea id="doc" spellcheck="false" autocomplete="off"></textarea>
+        <div class="bar"><span id="size"></span><button id="sample" data-t="sample"></button></div>
+      </div>
+      <fieldset><legend data-t="team"></legend>
+        <label><input type="checkbox" checked value="dates"><span data-t="dates"></span></label>
+        <label><input type="checkbox" checked value="links"><span data-t="links"></span></label>
+        <label><input type="checkbox" checked value="clarity"><span data-t="clarity"></span></label>
+      </fieldset>
+      <label class="editor"><input type="checkbox" id="editor" checked><span data-t="merge"></span></label>
+      <button class="primary" id="run"><span data-t="run"></span><span aria-hidden="true">→</span></button>
+      <p class="message" id="alert" role="alert"></p>
+    </section>
+    <section class="output">
+      <div class="heading"><h2 data-t="report"></h2>
+        <button id="save" class="link" disabled><span aria-hidden="true">↓ </span><span data-t="download"></span></button>
+      </div>
+      <div class="overview" id="summary" role="status"></div>
+      <div id="results"></div>
+      <p class="note" data-t="note"></p>
+    </section>
+  </div>
+  <footer><span data-t="privacy"></span><span>Agent Coordinator · 0.1.0</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="demoTitle">
+  <div class="heading"><h2 id="demoTitle" data-t="explain"></h2><button id="close" class="outline" data-t="close"></button></div>
+  <p data-t="story"></p>
+  <ol id="timeline"></ol>
+  <div class="overview" id="demoStatus" role="status"></div>
+  <button class="primary" id="again" data-t="again"></button>
+</dialog>
+</body>
+</html>

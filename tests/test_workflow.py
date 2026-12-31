@@ -1,0 +1,162 @@
+import asyncio
+import json
+import unittest
+from unittest.mock import AsyncMock
+
+from agent_coordinator import Report, Step, parse_plan, review_document, run_workflow
+from agent_coordinator.reviews import MAX_BYTES
+
+
+class DocumentTests(unittest.IsolatedAsyncioTestCase):
+    async def test_three_local_checks(self):
+        result = await review_document("04/05/27\n[reference](#)\nTODO")
+        self.assertEqual([c["report"]["verdict"] for c in result["checks"]], ["attention"] * 3)
+        for index, row in enumerate(result["checks"], 1):
+            self.assertIn(f"L{index}", row["report"]["evidence"])
+
+    async def test_clean_russian_text(self):
+        result = await review_document("Музей откроется 2027-05-04. [План](map.md)", language="ru")
+        self.assertTrue(all(c["report"]["verdict"] == "pass" for c in result["checks"]))
+        self.assertIn("Замечаний нет", result["checks"][0]["report"]["finding"])
+
+    async def test_partial_failure_does_not_expose_exception(self):
+        bad = AsyncMock(side_effect=RuntimeError("private traceback"))
+        good = AsyncMock(return_value=Report("OK", "line 4", "check", "draft"))
+        result = await review_document(
+            "text", checks=["dates", "links"], handlers={"dates": bad, "links": good}
+        )
+        self.assertEqual([c["status"] for c in result["checks"]], ["reviewer_error", "accepted"])
+        self.assertNotIn("private traceback", json.dumps(result))
+
+    async def test_byte_limit_and_names(self):
+        for text in ["", " ", "я" * (MAX_BYTES // 2 + 1)]:
+            with self.assertRaises(ValueError):
+                await review_document(text)
+        for checks in [[], ["editor"], ["dates", "dates"]]:
+            with self.assertRaises(ValueError):
+                await review_document("text", checks=checks)
+
+    async def test_reviewer_timeout(self):
+        async def stall(doc, question):
+            await asyncio.Event().wait()
+
+        out = await review_document(
+            "x", checks=["links"], handlers={"links": stall}, attempt_timeout=0.03
+        )
+        self.assertEqual(out["checks"][0]["status"], "timeout")
+
+    async def test_long_lines_and_evidence_limit(self):
+        doc = ("word " * 33 + "\n") * 50
+        out = await review_document(doc, checks=["clarity"])
+        self.assertTrue(out["checks"][0]["report"]["evidence"].endswith("+45"))
+
+
+class PlanTests(unittest.IsolatedAsyncioTestCase):
+    async def test_topology_direct_inputs_only_and_output_order(self):
+        seen = {}
+
+        async def record(doc, question):
+            seen[doc.item] = [key for key, _ in doc.inputs]
+            return Report("result", question, "next", "limit")
+
+        steps = (
+            Step("end", "r", "3", ("middle",)),
+            Step("middle", "r", "2", ("start",)),
+            Step("start", "r", "1"),
+            Step("other", "r", "4"),
+        )
+        out = await run_workflow("text", steps, handlers={"r": record})
+        self.assertEqual(seen, {"start": [], "middle": ["start"], "end": ["middle"], "other": []})
+        self.assertEqual([c["name"] for c in out["checks"]], [s.name for s in steps])
+
+    async def test_errors_block_dependents_only(self):
+        async def worker(doc, question):
+            if doc.item == "bad":
+                raise RuntimeError("sensitive content")
+            return Report("OK", "source", "next", "limit")
+
+        steps = [
+            Step("bad", "r", "1"),
+            Step("edit", "r", "2", ("bad",)),
+            Step("final", "r", "3", ("edit",)),
+            Step("independent", "r", "ok"),
+        ]
+        out = await run_workflow("doc", steps, handlers={"r": worker})
+        self.assertEqual(
+            [c["status"] for c in out["checks"]],
+            ["reviewer_error", "blocked", "blocked", "accepted"],
+        )
+        self.assertEqual(out["stats"]["calls"], 2)
+        self.assertNotIn("sensitive content", json.dumps(out))
+
+    async def test_no_invocations_before_preflight(self):
+        worker = AsyncMock()
+        for steps in (
+            [],
+            [Step("x", "r", "ok"), Step("x", "r", "same")],
+            [Step("x", "r", "q", ("none",))],
+            [Step("x", "r", "q", ("y",)), Step("y", "r", "q", ("x",))],
+            [Step("x", "r", "ok"), Step("y", "missing", "q")],
+            [Step("x", "r", "ok"), Step("y", "r", "ok"), Step("z", "r", "ok")],
+        ):
+            with self.assertRaises(ValueError):
+                await run_workflow("doc", steps, handlers={"r": worker}, max_calls=2)
+        worker.assert_not_called()
+
+    async def test_invalid_plan_rejected(self):
+        row = {"name": "x", "question": "q", "reviewer": "r"}
+        for data in [
+            None,
+            [],
+            {"steps": []},
+            {"steps": [None]},
+            {"steps": [row | {"needs": "x"}]},
+            {"steps": [row | {"command": "shell"}]},
+            {"steps": [row | {"name": "bad name"}]},
+        ]:
+            with self.assertRaises(ValueError):
+                parse_plan(data)
+
+    async def test_local_editor(self):
+        report = await run_workflow(
+            "04/05/2027", [Step("d", "dates", "dates"), Step("s", "editor", "review", ("d",))]
+        )
+        self.assertEqual(report["checks"][1]["report"]["verdict"], "attention")
+        self.assertIn("Ambiguous date", report["checks"][1]["report"]["evidence"])
+
+    async def test_parallel_branches_do_not_wait_for_unrelated_work(self):
+        ready = asyncio.Event()
+
+        async def worker(doc, q):
+            if doc.item == "first":
+                await asyncio.wait_for(ready.wait(), timeout=2)
+            if doc.item == "third":
+                ready.set()
+            return Report("OK", "source", "next", "limit")
+
+        steps = [
+            Step("first", "r", "x"),
+            Step("second", "r", "y"),
+            Step("third", "r", "z", ("second",)),
+        ]
+        out = await run_workflow("doc", steps, handlers={"r": worker}, limit=2)
+        self.assertEqual(out["stats"]["accepted"], 3)
+
+    async def test_cancel_workflow_stops_active_callbacks(self):
+        started, stopped = asyncio.Event(), asyncio.Event()
+
+        async def worker(doc, q):
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                stopped.set()
+
+        task = asyncio.create_task(
+            run_workflow("doc", [Step("x", "r", "q")], handlers={"r": worker})
+        )
+        await asyncio.wait_for(started.wait(), timeout=2)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.assertTrue(stopped.is_set())

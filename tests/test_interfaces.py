@@ -1,0 +1,127 @@
+import contextlib
+import http.client
+import io
+import json
+import os
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from agent_coordinator import parse_plan
+from agent_coordinator.cli import main
+from agent_coordinator.studio import make_server
+
+
+def invoke(*args):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = main(list(args))
+    return code, out.getvalue(), err.getvalue()
+
+
+class CommandTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.file = Path(temp.name) / "guide.md"
+        self.file.write_text("TODO\n04/05/27", encoding="utf-8-sig")
+
+    def test_json_and_exit_codes(self):
+        status, out, _ = invoke("review", str(self.file), "--json", "--fail-on-attention")
+        self.assertEqual(status, 1)
+        self.assertEqual(json.loads(out)["provider"], "local")
+        self.assertEqual(
+            invoke("review", str(self.file), "--checks", "links", "--fail-on-attention")[0], 0
+        )
+        self.assertEqual(invoke("review", str(self.file), "--max-calls", "2")[0], 2)
+
+    def test_remote_requires_explicit_consent_model_and_key(self):
+        with patch.dict(os.environ, {}, clear=True):
+            for args in [
+                ["--provider", "openai"],
+                ["--allow-remote"],
+                ["--provider", "openai", "--model", "example"],
+                ["--provider", "openai", "--allow-remote", "--model", "example"],
+            ]:
+                self.assertEqual(invoke("review", str(self.file), *args)[0], 2)
+
+    def test_bad_input(self):
+        self.file.write_bytes(b"\xff")
+        self.assertEqual(invoke("review", str(self.file))[0], 2)
+        self.assertEqual(invoke("review", str(self.file.parent))[0], 2)
+        self.assertEqual(invoke("studio", "--port", "-1")[0], 2)
+
+    def test_sanitize_terminal_control_characters(self):
+        self.file.write_text("\x1b[31mTODO", encoding="utf-8")
+        self.assertNotIn("\x1b", invoke("review", str(self.file))[1])
+
+    def test_plan_and_demo(self):
+        plan = self.file.with_suffix(".json")
+        plan.write_text(
+            json.dumps(
+                {"steps": [{"name": "check", "question": "Review dates", "reviewer": "dates"}]}
+            ),
+            encoding="utf-8",
+        )
+        result = invoke("review", str(self.file), "--plan", str(plan), "--json")
+        self.assertEqual(json.loads(result[1])["checks"][0]["name"], "check")
+        self.assertEqual(json.loads(invoke("demo")[1])["current"], "10:00")
+
+
+class StudioTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = make_server()
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.thread.join()
+        cls.server.server_close()
+
+    def request(self, path, body=None, **headers):
+        host = f"127.0.0.1:{self.server.server_port}"
+        client = http.client.HTTPConnection(host, timeout=4)
+        self.addCleanup(client.close)
+        base = {"Origin": "http://" + host, "Content-Type": "application/json", "X-Review": "local"}
+        client.request("GET" if body is None else "POST", path, body, base | headers)
+        response = client.getresponse()
+        return response.status, response.read(), response.headers
+
+    def test_static_assets(self):
+        for path in ("/?lang=ru", "/app.js", "/app.css"):
+            status, content, headers = self.request(path)
+            self.assertEqual(status, 200)
+            self.assertTrue(content)
+            self.assertEqual(headers["Cache-Control"], "no-store")
+        self.assertEqual(self.request("/other")[0], 404)
+
+    def test_origin_host_and_explicit_json(self):
+        for header in [
+            {"Origin": "https://example.org"},
+            {"Host": "example.org"},
+            {"X-Review": "missing"},
+        ]:
+            self.assertEqual(self.request("/api/review", b"{}", **header)[0], 403)
+        self.assertEqual(
+            self.request("/api/review", b"{}", **{"Content-Type": "text/plain"})[0], 415
+        )
+        self.assertEqual(self.request("/api/review", b"{}")[0], 400)
+
+    def test_review_and_reusable_plan(self):
+        doc = dict(text="TODO", language="ru", checks=["clarity"], revision=2, editor=True)
+        code, raw, _ = self.request("/api/review", json.dumps(doc))
+        self.assertEqual(code, 200)
+        result = json.loads(raw)
+        self.assertEqual(result["stats"]["calls"], 2)
+        self.assertEqual(parse_plan(result["plan"])[1].needs, ("clarity",))
+        self.assertEqual(
+            self.request("/api/review", json.dumps(doc | {"provider": "openai"}))[0], 400
+        )
+
+    def test_demo_route(self):
+        self.assertEqual(json.loads(self.request("/api/demo", b"{}")[1])["stats"]["shared"], 1)

@@ -1,0 +1,20 @@
+{
+  "steps": [
+    {
+      "name": "calendar",
+      "reviewer": "dates",
+      "question": "Find ambiguous numeric dates in the guide."
+    },
+    {
+      "name": "references",
+      "reviewer": "links",
+      "question": "Check for missing Markdown link destinations without opening any links."
+    },
+    {
+      "name": "decision",
+      "reviewer": "editor",
+      "question": "Combine the two checks and state what a human editor should verify first.",
+      "needs": ["calendar", "references"]
+    }
+  ]
+}
