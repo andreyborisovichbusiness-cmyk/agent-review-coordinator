@@ -26,7 +26,10 @@ function parseRun(data) {
     if (!validId(name) || !validId(row.reviewer) || steps.has(name) ||
         !Array.isArray(needs) || needs.length > 31 || !needs.every(validId) ||
         !validId(row.status)) throw new Error("invalid step");
-    steps.set(name, {name, reviewer:row.reviewer, needs, status:row.status, verdict:row.report?.verdict});
+    const ids = row.blocked_by;
+    const blockers = Array.isArray(ids) && ids.length <= needs.length &&
+      ids.every(id => needs.includes(id)) && new Set(ids).size === ids.length ? ids : [];
+    steps.set(name, {name, blockers, reviewer:row.reviewer, needs, status:row.status, verdict:row.report?.verdict});
   }
   let end = 0;
   for (const [index, e] of trace.entries()) {
@@ -64,6 +67,8 @@ function showActivity(target, data) {
       const after = step.needs.map(n => nameOf(steps.get(n))).join(", ");
       label.append(el("small", t.after + " · " + after));
     }
+    const cause = el("small", "");
+    if (step.blockers.length) label.append(cause);
     const rail = el("div", "", "rail");
     rail.setAttribute("aria-hidden", "true");
     const span = el("div", "", "interval");
@@ -75,7 +80,7 @@ function showActivity(target, data) {
     rail.append(span);
     lane.append(label, rail, time, status);
     rows.append(lane);
-    Object.assign(step, {lane, time, statusText:status});
+    Object.assign(step, {lane, cause, time, statusText:status});
   }
   const controls = el("div", "", "controls");
   const toggle = el("button", "");
@@ -103,6 +108,8 @@ function showActivity(target, data) {
       } else if (frame >= s.start) state = "active";
       s.lane.dataset.state = state;
       s.statusText.textContent = t[state];
+      s.cause.textContent = state === "blocked" && s.blockers.length
+        ? t.blockedBy + " · " + s.blockers.join(", ") : "";
       s.time.textContent = frame >= s.finish && s.start ? duration(s.end - s.begin) : "—";
       s.lane.title = s.name + " · " + s.reviewer + (frame >= s.finish ? " · " + s.status : "");
     }
