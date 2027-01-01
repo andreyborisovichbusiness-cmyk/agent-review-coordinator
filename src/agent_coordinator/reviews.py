@@ -100,7 +100,10 @@ def local_reviewers(language: str = "en") -> dict[str, Reviewer]:
                     # Shift only far enough to include the end of the first match.
                     start = max(0, match.end() - _EXCERPT_LENGTH)
             else:
-                hit = bool(_MARK.search(line)) or any(
+                match = _MARK.search(excerpt)
+                if match:
+                    start = max(0, match.end() - _EXCERPT_LENGTH)
+                hit = match is not None or any(
                     len(s.split()) > 30 for s in re.split(r"[.!?。]+", line)
                 )
             if hit:
