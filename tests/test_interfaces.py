@@ -38,6 +38,25 @@ class CommandTests(unittest.TestCase):
         )
         self.assertEqual(invoke("review", str(self.file), "--max-calls", "2")[0], 2)
 
+    def test_exit_precedence_finding_and_incomplete(self):
+        accepted = {"name": "dates", "reviewer": "dates", "status": "accepted", "report": {"verdict": "attention", "finding": "Ambiguous date", "evidence": "L2", "next": "clarify"}}
+        timed_out = {"name": "links", "reviewer": "links", "status": "timeout"}
+        for rows in ([accepted, timed_out], [timed_out, accepted]):
+            result = {"checks": rows, "stats": {"calls": 2}}
+            with patch("agent_coordinator.cli._batch", return_value=result):
+                code, out, err = invoke("review", str(self.file), "--fail-on-attention")
+                self.assertEqual((code, err), (3, ""))
+                self.assertIn("Ambiguous date", out)
+                code, out, err = invoke("review", str(self.file), "--json", "--fail-on-attention")
+            self.assertEqual((code, err), (3, ""))
+            payload = json.loads(out)
+            self.assertEqual([row["status"] for row in payload["checks"]], [row["status"] for row in rows])
+            self.assertIn("Ambiguous date", out)
+            self.assertEqual(payload["stats"]["calls"], 2)
+        control = {"checks": [accepted], "stats": {"calls": 1}}
+        with patch("agent_coordinator.cli._batch", return_value=control):
+            self.assertEqual(invoke("review", str(self.file), "--fail-on-attention")[0], 1)
+            self.assertEqual(invoke("review", str(self.file))[0], 0)
     def test_blocked_steps_show_only_direct_blockers(self):
         step = {
             "name": "summary",
