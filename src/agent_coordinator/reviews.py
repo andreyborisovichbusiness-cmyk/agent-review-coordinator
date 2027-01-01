@@ -87,26 +87,17 @@ def local_reviewers(language: str = "en") -> dict[str, Reviewer]:
     async def check(doc: Assignment, question: str) -> Report:
         name = doc.reviewer
         finding, step, limitation = labels[name]
+        pattern = _DATE if name == "dates" else _LINK if name == "links" else _MARK
         matches: list[str] = []
         lines = doc.excerpt.splitlines()
         for number, line in enumerate(lines, start=1):
             excerpt = line.strip()
-            start = 0
-            if name in ("dates", "links"):
-                pattern = _DATE if name == "dates" else _LINK
-                match = pattern.search(excerpt)
-                hit = match is not None
-                if match:
-                    # Shift only far enough to include the end of the first match.
-                    start = max(0, match.end() - _EXCERPT_LENGTH)
-            else:
-                match = _MARK.search(excerpt)
-                if match:
-                    start = max(0, match.end() - _EXCERPT_LENGTH)
-                hit = match is not None or any(
-                    len(s.split()) > 30 for s in re.split(r"[.!?。]+", line)
-                )
-            if hit:
+            match = pattern.search(excerpt)
+            if match or (
+                name == "clarity" and any(len(s.split()) > 30 for s in re.split(r"[.!?。]+", line))
+            ):
+                # Keep the first match in view, or the start of a long sentence.
+                start = max(0, match.end() - _EXCERPT_LENGTH) if match else 0
                 end = start + _EXCERPT_LENGTH
                 before = "…" if start else ""
                 after = "…" if len(excerpt) > end else ""

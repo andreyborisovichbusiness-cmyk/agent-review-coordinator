@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.3
+
+- Step through live and saved reviews using the Previous event and Next event buttons. Studio shows both the number and percentage of calls avoided. Thanks to @hcyinnn (#35, #37).
+- Keep the first editorial marker visible in a long clarity excerpt. Thanks to @hcyinnn (#32).
+- Distinguish missing, repeated and unknown names in `--checks` without echoing user input. Thanks to @Aaryanvyas (#36).
+- Start in an empty directory, correct a date and compare two saved reports. Thanks to @Song-d-s (#33).
+- Try offline examples for cancelling a single waiter and sharing six counts without report text. Thanks to @hcyinnn (#34, #38).
+- Test direct blocker order, mixed CLI outcomes and replaced assignments. Thanks to @Sinchu-xD (#28) and @hcyinnn (#29, #30, #31). The two proposals for blocker ordering covered the same scenario. The suite uses #28.
+
 ## 0.2.2
 
 - Keep the first ambiguous date visible in long lines, including across the 140-character excerpt boundary. Thanks to @rishikrrontala-bot (#12).

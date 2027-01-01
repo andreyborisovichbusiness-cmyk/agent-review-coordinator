@@ -74,6 +74,16 @@ input {accent-color:#21644b;width:16px;height:16px;margin:0}
 [data-state="idle"] .interval,[data-state="blocked"] .interval {display:none}
 .controls {display:flex;gap:16px;align-items:center;border-top:1px solid #ffffff26;padding-top:13px;margin-top:3px}
 .controls button {min-width:120px;padding:5px 12px}
+.controls .arrow {display:none}
+@media (max-width:920px) {
+  .controls {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}
+  .controls button:first-child {grid-row:1;grid-column:1/3;justify-self:start;min-width:0}
+  .controls .counter {grid-column:2/4;grid-row:1;justify-self:end;min-width:0}
+  .controls .step {min-width:0;height:40px;padding:0}
+  .controls .step-name {display:none}
+  .controls .arrow {display:inline;font-size:19px}
+  .controls input {width:100%;margin:0}
+}
 .controls input {min-width:20px;flex:1;cursor:pointer;accent-color:#b9f4ab}
 .counter {min-width:168px;text-align:right}
 #external {width:min(980px,95%)}
@@ -99,10 +109,10 @@ input {accent-color:#21644b;width:16px;height:16px;margin:0}
 }
 @media (max-width:620px) {
   #flow {gap:6px}#flow .team{padding:3px 6px}#flow span{font-size:12px}
-  .board {padding:14px}.controls {gap:8px;flex-wrap:wrap}
+  .board {padding:14px}
   .counter {min-width:0;font-size:11px}
-  .controls input {flex-basis:100%;order:3}
-  .controls button {margin-right:auto;min-width:0}
+  .controls button:first-child {padding:6px;font-size:12px}
+  .controls .counter {max-width:calc(100% - 85px);overflow-wrap:anywhere}
   .lane {grid-template-columns:minmax(70px,24%) 1fr 84px;gap:3px 8px;font-size:13px}
   .lane-name,.rail {grid-row:span 2}
   .state,.timing {font-size:11px;overflow-wrap:anywhere}

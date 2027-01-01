@@ -61,9 +61,6 @@ class CommandTests(unittest.TestCase):
                 code, out, err = invoke("review", str(self.file), "--json", "--fail-on-attention")
             self.assertEqual((code, err), (3, ""))
             payload = json.loads(out)
-            self.assertEqual(
-                [row["status"] for row in payload["checks"]], [row["status"] for row in rows]
-            )
             self.assertEqual(payload["checks"], rows)
             self.assertEqual(payload["stats"]["calls"], 2)
         control = {"checks": [accepted], "stats": {"calls": 1}}

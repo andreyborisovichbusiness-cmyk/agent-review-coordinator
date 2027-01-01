@@ -84,8 +84,15 @@ function showActivity(target, data) {
   }
   const controls = el("div", "", "controls");
   const toggle = el("button", "");
-  const previous = el("button", t.previous);
-  const next = el("button", t.next);
+  function stepButton(label, arrow) {
+    const button = el("button", "", "step");
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.append(el("span", arrow, "arrow"), el("span", label, "step-name"));
+    return button;
+  }
+  const previous = stepButton(t.previous, "←");
+  const next = stepButton(t.next, "→");
   const slider = el("input", "");
   slider.type = "range";
   slider.min = "0";
@@ -168,7 +175,8 @@ async function compare() {
     for (const row of data.scenarios) {
       const group = el("div", "", "comparison");
       const heading = el("div", "", "heading");
-      heading.append(el("strong", t[row.scenario]), el("span", row.saved_calls + " " + t.saved + " (" + row.saved_percent + "%)", "tag"));
+      const saved = row.saved_calls + " " + t.saved + " (" + row.saved_percent + "%)";
+      heading.append(el("strong", t[row.scenario]), el("span", saved, "tag"));
       group.append(heading);
       for (const [key, count] of [["direct", row.baseline_calls], ["via", row.coordinated_calls]]) {
         const bar = el("div", "", "bar-pair");

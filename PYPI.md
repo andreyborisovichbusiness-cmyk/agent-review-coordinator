@@ -58,7 +58,7 @@ Use a separate coordinator per event loop and trust boundary. State lives
 in memory. Run only trusted handlers and plans. Saved reports can contain
 document excerpts.
 
-[Guide and examples](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.2.2/docs/guide.md) ·
-[Русская инструкция](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.2.2/README.ru.md) ·
-[Source](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/tree/v0.2.2) ·
-[MIT license](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.2.2/LICENSE)
+[Guide and examples](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.2.3/docs/guide.md) ·
+[Русская инструкция](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.2.3/README.ru.md) ·
+[Source](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/tree/v0.2.3) ·
+[MIT license](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.2.3/LICENSE)

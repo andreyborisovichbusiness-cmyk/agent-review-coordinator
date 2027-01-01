@@ -156,7 +156,9 @@ the unique step name. The array preserves order even for identical timestamps.
   A missing list, duplicate ID or ID outside `needs` leaves the generic status.
 
 Studio uses these recorded offsets for its bars, with a minimum visible width
-for short calls. Replay advances one event at a time at a fixed pace. Local
+for short calls. Replay advances one event at a time at a fixed pace.
+**Previous event** and **Next event** pause playback and move one event at
+a time. The arrow buttons on narrow screens do the same thing. Local
 rules may run too quickly to overlap. Async reviewers can overlap when they
 yield to the event loop. There is no live connection back to the original run.
 Use **Open report** with review JSON from 0.2 (up to 8 MB), including CLI
@@ -169,20 +171,23 @@ You can run a complete check and replay from any empty directory using only
 the base package and Python 3.11 or newer. No repository files, optional
 extras or API keys are required.
 
-1. Install the base package in a virtual environment:
+The commands below work in Bash and PowerShell 7.3 or later. In other
+shells, you can also create the same three-line note in a UTF-8 editor.
+
+1. Install the base package in a virtual environment.
 
    ```sh
    python -m pip install agent-review-coordinator
    ```
 
 2. Create a short UTF-8 Markdown file (`note.md`) containing one ambiguous
-   slash date:
+   slash date.
 
    ```sh
    python -c 'from pathlib import Path; Path("note.md").write_text("# Release Note\n\nThe workshop is scheduled for 03/04/2027.\n", encoding="utf-8")'
    ```
 
-3. Run the local `dates` check and save the JSON report:
+3. Run the local `dates` check and save the JSON report.
 
    ```sh
    agent-coordinator review note.md --checks dates --json > report-v1.json
@@ -196,12 +201,12 @@ extras or API keys are required.
 
 4. Start Studio (`agent-coordinator studio --open`), choose **Open report**
    and select `report-v1.json`. On the timeline, expect a single `dates` bar
-   spanning its recorded `start` and `finish` events in `trace` (microsecond
-   offsets from the batch origin; local rules finish quickly, so Studio draws
-   a minimum visible bar width).
+   spanning its recorded `start` and `finish` events in `trace`. The timeline
+   records microsecond offsets from the start of the batch. Studio draws
+   even very short runs with a minimum visible width.
 
 5. Replace the ambiguous date with an unambiguous ISO date and rerun the
-   review to a separate report file:
+   review to a separate report file.
 
    ```sh
    python -c 'from pathlib import Path; Path("note.md").write_text("# Release Note\n\nThe workshop is scheduled for 2027-03-04.\n", encoding="utf-8")'
