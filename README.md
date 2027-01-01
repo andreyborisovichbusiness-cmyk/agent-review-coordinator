@@ -133,6 +133,24 @@ Register a trusted async callback for each specialist. To use OpenAI, install
 the optional extra and follow the [provider instructions](docs/guide.md#openai).
 Remote runs require an explicit model and permission flag and can incur API fees.
 
+## Integration examples
+
+- [Crewplane](examples/crewplane_brief.md) checks a Markdown brief before `change.scope`. Try it on a copy or run the four-stage recipe with mock providers.
+- [VanGong](examples/vangong_review.md) replays an edit while two callers await a review. Try two artifact snapshots or exercise the API models in an in-memory table.
+
+Both examples start offline with synthetic data. They are maintained here independently.
+Download [crewplane-brief.zip](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/download/v0.2.1/crewplane-brief.zip)
+or [vangong-review.zip](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/download/v0.2.1/vangong-review.zip)
+and check the [SHA-256 sums](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/download/v0.2.1/integration-SHA256SUMS.txt).
+With Python 3.11 or newer, run the downloaded file directly.
+
+```sh
+python -I crewplane-brief.zip
+python -I vangong-review.zip
+```
+
+Append `--test` to run the six offline tests bundled with either example.
+
 ## Operating limits
 
 Use one coordinator per event loop and trust boundary. State is in memory.
