@@ -162,7 +162,7 @@ async function compare() {
     for (const row of data.scenarios) {
       const group = el("div", "", "comparison");
       const heading = el("div", "", "heading");
-      heading.append(el("strong", t[row.scenario]), el("span", row.saved_percent + "% " + t.saved, "tag"));
+      heading.append(el("strong", t[row.scenario]), el("span", row.saved_calls + " " + t.saved + " (" + row.saved_percent + "%)", "tag"));
       group.append(heading);
       for (const [key, count] of [["direct", row.baseline_calls], ["via", row.coordinated_calls]]) {
         const bar = el("div", "", "bar-pair");
