@@ -50,6 +50,21 @@ class DocumentTests(unittest.IsolatedAsyncioTestCase):
         out = await review_document(doc, checks=["clarity"])
         self.assertTrue(out["checks"][0]["report"]["evidence"].endswith("+45"))
 
+    async def test_date_evidence_keeps_a_date_crossing_the_excerpt_boundary(self):
+        line = "x" * 135 + " 04/05/2027"
+        result = await review_document(f"Intro\n{line}\nDue 4/5/27", checks=["dates"])
+        report = result["checks"][0]["report"]
+        self.assertEqual(report["verdict"], "attention")
+        self.assertEqual(report["evidence"], f"L2 · …{line[-140:]}\nL3 · Due 4/5/27")
+
+    async def test_date_evidence_shows_first_date_on_five_indented_unicode_lines(self):
+        first = "界" * 160 + " 04/05/2027"
+        line = f"   {first} and 11/12/27"
+        result = await review_document("\n".join([line] * 7), checks=["dates"])
+        evidence = result["checks"][0]["report"]["evidence"].splitlines()
+        expected = [f"L{number} · …{first[-140:]}…" for number in range(1, 6)]
+        self.assertEqual(evidence, [*expected, "+2"])
+
     async def test_link_evidence_shows_late_placeholder_and_short_unicode_link(self):
         line = "x" * 160 + " [Map](#)"
         doc = f"All clear\n{line}\n[Карта]()"
