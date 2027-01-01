@@ -103,7 +103,7 @@ input {accent-color:#21644b;width:16px;height:16px;margin:0}
   .counter {min-width:0;font-size:11px}
   .controls input {flex-basis:100%;order:3}
   .controls button {margin-right:auto;min-width:0}
-  .lane {grid-template-columns:minmax(70px,24%) 1fr 60px;gap:3px 8px;font-size:13px}
+  .lane {grid-template-columns:minmax(70px,24%) 1fr 84px;gap:3px 8px;font-size:13px}
   .lane-name,.rail {grid-row:span 2}
   .state,.timing {font-size:11px;overflow-wrap:anywhere}
   .state:before {display:none}

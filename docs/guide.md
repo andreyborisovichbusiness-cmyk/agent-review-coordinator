@@ -52,9 +52,11 @@ task for other providers. Editing a question does not change a local rule.
 | `clarity` | Draft markers or more than 30 words in a sentence on a line | A heuristic, code blocks and abbreviations can affect it |
 | `editor` | Summary of explicitly supplied reports | Needs at least one dependency |
 
-The evidence includes up to five matched lines per reviewer and up to 140
-characters per line. A matching token can be beyond that excerpt. Check the
-referenced line before relying on the result.
+Evidence includes up to five matching lines per reviewer. Each excerpt shows
+at most 140 source characters, plus ellipses for omitted text. The links check
+moves the excerpt far enough to include the end of the first placeholder.
+Dates and clarity still show the start of the trimmed line, so a match can be
+outside their excerpt. Use the line number to inspect the original text.
 
 ## Python API
 
@@ -148,6 +150,9 @@ the unique step name. The array preserves order even for identical timestamps.
 - `finish` marks the end of the invocation, including errors and cancellation.
   Look up the corresponding row in `checks` for the outcome.
 - `blocked` means a required input failed. There was no invocation.
+  When replay reaches this event, Studio shows the direct step IDs in
+  `blocked_by` alongside the full list of inputs. Rewinding hides the cause.
+  A missing list, duplicate ID or ID outside `needs` leaves the generic status.
 
 Studio uses these recorded offsets for its bars, with a minimum visible width
 for short calls. Replay advances one event at a time at a fixed pace. Local

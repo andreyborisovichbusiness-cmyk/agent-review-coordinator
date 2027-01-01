@@ -6,7 +6,7 @@ Agent Coordinator is a Python library and command-line tool for coordinating
 asynchronous reviewers. Run independent agents in parallel, give an editor
 only the reports it needs and stop a late reply from replacing a newer answer.
 
-**New in 0.2.0** · [OpenAI Agents SDK](docs/guide.md#openai-agents-sdk) · [Replay a review](#replay-a-review) · [Measure call savings](#measure-call-savings)
+**[0.2.1](CHANGELOG.md)** · [OpenAI Agents SDK](docs/guide.md#openai-agents-sdk) · [Replay a review](#replay-a-review) · [Measure call savings](#measure-call-savings)
 
 [Русская инструкция](README.ru.md) · [Python API and workflow format](docs/guide.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
@@ -40,7 +40,9 @@ agent-coordinator review examples/guide.md --plan examples/review.json --json > 
 
 Use **Open report** to inspect this file in Studio. The viewer can also read
 reports from the [OpenAI Agents SDK adapter](docs/guide.md#openai-agents-sdk).
-Opening a file runs no agents and sends no data to a provider.
+Opening a file runs no agents and sends no data to a provider. If a failed
+check blocked the editor, advance to the blocked event to see which direct
+input failed. Rewind to an earlier event to inspect the preceding checks.
 
 ## Measure call savings
 
@@ -143,4 +145,4 @@ python -m unittest discover -s tests -v
 ```
 
 The optional SDK tests use an in-process transport and skip when the extra
-is absent. See [release notes](CHANGELOG.md) for the scope of version 0.2.0.
+is absent. See [release notes](CHANGELOG.md) for the changes in version 0.2.1.

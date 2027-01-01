@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Show the first missing Markdown link destination even on long lines. Preserve the 140-character excerpt and five-line limits. Thanks to @4onv (#4).
+- Cover distinct workflow steps with identical reviewer questions. The regression test checks call counts, declaration order and independent traces. Thanks to @victoralejandrobr0882-ux (#5).
+- Reveal direct blockers when Studio playback reaches a blocked event. Rewinding hides the cause. Reports without a usable blocker list keep the generic status. Thanks to @victoralejandrobr0882-ux (#6).
+- Give the status column more room on small screens so that long labels fit.
+
 ## 0.2.0
 
 - Run one structured review per step through the optional OpenAI Agents SDK with `--provider agents`. The original Responses adapter and dependency-free local checks remain available.
