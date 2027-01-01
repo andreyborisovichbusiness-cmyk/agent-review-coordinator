@@ -84,18 +84,22 @@ function showActivity(target, data) {
   }
   const controls = el("div", "", "controls");
   const toggle = el("button", "");
+  const previous = el("button", t.previous);
+  const next = el("button", t.next);
   const slider = el("input", "");
   slider.type = "range";
   slider.min = "0";
   slider.max = String(trace.length);
   slider.setAttribute("aria-label", t.event);
   const counter = el("span", "", "counter");
-  controls.append(toggle, slider, counter);
+  controls.append(toggle, previous, slider, next, counter);
   target.append(rows, controls);
   let frame = trace.length, timer;
   function paint() {
     toggle.textContent = timer ? t.pause : frame > 0 && frame < trace.length ? t.resume : "▶  " + t.replay;
     slider.value = String(frame);
+    previous.disabled = frame === 0;
+    next.disabled = frame === trace.length;
     const now = trace[frame - 1]?.at_us ?? 0;
     counter.textContent = t.event + " " + frame + " / " + trace.length + " · " + duration(now);
     slider.setAttribute("aria-valuetext", counter.textContent);
@@ -120,6 +124,8 @@ function showActivity(target, data) {
   }
   players.set(target, stop);
   slider.oninput = () => { stop(); frame = Number(slider.value); paint(); };
+  previous.onclick = () => { stop(); if (frame > 0) frame--; paint(); };
+  next.onclick = () => { stop(); if (frame < trace.length) frame++; paint(); };
   toggle.onclick = () => {
     if (timer) stop();
     else {
