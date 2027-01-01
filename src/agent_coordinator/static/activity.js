@@ -159,6 +159,10 @@ $("runFile").onchange = async e => {
     // Windows PowerShell 5 redirects command output as UTF-16LE with a BOM.
     const encoding = bytes[0] === 255 && bytes[1] === 254 ? "utf-16le" : "utf-8";
     const data = JSON.parse(new TextDecoder(encoding, {fatal:true}).decode(bytes));
+    if (data && Array.isArray(data.steps) && !data.checks && !data.trace) {
+      $("fileError").textContent = t.planFile;
+      return;
+    }
     showActivity($("imported"), data);
     $("external").showModal();
   } catch { $("fileError").textContent = t.badFile; }
