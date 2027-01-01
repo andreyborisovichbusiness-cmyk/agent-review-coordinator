@@ -214,11 +214,28 @@ extras or API keys are required.
    `report-v2.json` in Studio with **Open report** to compare the updated
    verdict.
 
-Cancelling one caller's future only stops that waiter: if another caller is
+## Cancel one caller
+
+Cancelling one caller's future only stops that waiter. If another caller is
 waiting on the same shared review, the callback keeps running and the other
 caller still receives the report. Closing the coordinator (leaving its async
 context) is different — it cancels outstanding work for everyone. See
 `examples/cancel_waiter.py` for a runnable demonstration.
+
+## Shareable counts
+
+Use this offline example with a saved schema version 1 report from a batch
+or a workflow. Run it from a source checkout.
+
+```bash
+python examples/review_counts.py path/to/report.json
+```
+
+The script prints six numbers. The accepted, blocked and other failed steps
+add up to the total. Attention findings are a subset of accepted steps.
+The callback count shows how many reviewers started. Blocked steps never
+start a callback. The summary leaves out names, excerpts, paths and times.
+It cannot be replayed in Studio. Keep the original file private.
 
 ## Blocked workflow example
 

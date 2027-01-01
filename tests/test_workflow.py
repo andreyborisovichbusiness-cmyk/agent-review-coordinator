@@ -2,6 +2,7 @@ import asyncio
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock
@@ -287,6 +288,98 @@ class CancelWaiterExampleTests(unittest.TestCase):
                 "surviving_verdict": "pass",
             },
         )
+
+
+class ReviewCountsExampleTests(unittest.TestCase):
+    def run_counts(self, path):
+        example = Path(__file__).resolve().parents[1] / "examples" / "review_counts.py"
+        return subprocess.run(
+            [sys.executable, str(example), str(path)], capture_output=True, text=True
+        )
+
+    def test_counts_omit_sentinel_and_reject_invalid(self):
+        sentinel = "SENTINEL_SECRET_TEXT"
+        report = {
+            "schema_version": 1,
+            "checks": [
+                {
+                    "name": sentinel,
+                    "status": "accepted",
+                    "report": {"verdict": "attention", "evidence": sentinel},
+                },
+                {"status": "accepted", "report": {"verdict": "pass"}},
+                {"status": "blocked"},
+                {"status": "timeout"},
+            ],
+            "stats": {"calls": 3},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.json"
+            path.write_text(json.dumps(report), encoding="utf-8")
+            done = self.run_counts(path)
+            self.assertEqual(done.returncode, 0)
+            self.assertEqual(
+                json.loads(done.stdout),
+                {
+                    "total_steps": 4,
+                    "accepted_steps": 2,
+                    "attention_findings": 1,
+                    "blocked_steps": 1,
+                    "other_failures": 1,
+                    "callback_count": 3,
+                },
+            )
+            self.assertNotIn(sentinel, done.stdout + done.stderr)
+            path.write_text(sentinel, encoding="utf-8")
+            bad = self.run_counts(path)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertEqual(bad.stdout, "")
+            self.assertNotIn(sentinel, bad.stderr)
+
+    def test_counts_from_batch_and_blocked_workflow(self):
+        batch = asyncio.run(review_document("TODO", checks=["dates", "clarity"]))
+        example = Path(__file__).resolve().parents[1] / "examples" / "blocked_review.py"
+        workflow = json.loads(subprocess.check_output([sys.executable, str(example)]))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.json"
+            for data, encoding, expected in (
+                (batch, "utf-8", (2, 2, 1, 0, 0, 2)),
+                (workflow, "utf-16", (3, 1, 0, 1, 1, 2)),
+            ):
+                path.write_text(json.dumps(data), encoding=encoding)
+                result = self.run_counts(path)
+                self.assertEqual((result.returncode, result.stderr), (0, ""))
+                fields = (
+                    "total_steps",
+                    "accepted_steps",
+                    "attention_findings",
+                    "blocked_steps",
+                    "other_failures",
+                    "callback_count",
+                )
+                self.assertEqual(
+                    json.loads(result.stdout), dict(zip(fields, expected, strict=True))
+                )
+
+    def test_malformed_counts_never_print_input(self):
+        report = {"schema_version": 1, "checks": [{"status": "timeout"}], "stats": {"calls": 1}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "private-name.json"
+            for patch in (
+                {"schema_version": True},
+                {"schema_version": 2},
+                {"checks": []},
+                {"checks": [{"status": "private-value"}]},
+                {"checks": [{"status": "accepted", "report": {}}]},
+                {"stats": {"calls": True}},
+                {"stats": {"calls": 2}},
+            ):
+                path.write_text(json.dumps(report | patch), encoding="utf-8")
+                result = self.run_counts(path)
+                self.assertEqual(
+                    (result.returncode, result.stdout, result.stderr),
+                    (2, "", "error: invalid report\n"),
+                )
 
 
 class BlockedExampleTests(unittest.TestCase):
