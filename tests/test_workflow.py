@@ -223,6 +223,28 @@ class PlanTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(stopped.is_set())
 
 
+class ReviewCountsExampleTests(unittest.TestCase):
+    def run_counts(self, path):
+        example = Path(__file__).resolve().parents[1] / "examples" / "review_counts.py"
+        return subprocess.run([sys.executable, str(example), str(path)], capture_output=True, text=True)
+    def test_counts_omit_sentinel_and_reject_invalid(self):
+        import tempfile
+        sentinel = "SENTINEL_SECRET_TEXT"
+        report = {"schema_version": 1, "checks": [{"name": sentinel, "status": "accepted", "report": {"verdict": "attention", "evidence": sentinel}}, {"status": "accepted", "report": {"verdict": "pass"}}, {"status": "blocked"}, {"status": "timeout"}], "stats": {"calls": 7}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.json"
+            path.write_text(json.dumps(report), encoding="utf-8")
+            done = self.run_counts(path)
+            self.assertEqual(done.returncode, 0)
+            self.assertEqual(json.loads(done.stdout), {"total_steps": 4, "accepted_steps": 2, "attention_findings": 1, "blocked_steps": 1, "other_failures": 1, "callback_count": 7})
+            self.assertNotIn(sentinel, done.stdout + done.stderr)
+            path.write_text(sentinel, encoding="utf-8")
+            bad = self.run_counts(path)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertEqual(bad.stdout, "")
+            self.assertNotIn(sentinel, bad.stderr)
+
+
 class BlockedExampleTests(unittest.TestCase):
     def test_example_emits_a_blocked_summary_without_calling_the_editor(self):
         example = Path(__file__).resolve().parents[1] / "examples" / "blocked_review.py"
