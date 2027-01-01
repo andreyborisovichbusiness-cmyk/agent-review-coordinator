@@ -162,6 +162,21 @@ Use **Open report** with review JSON from 0.2 (up to 8 MB), including CLI
 output from either provider. The file stays in the browser. A saved workflow
 contains only the plan and cannot be replayed as a run.
 
+## Blocked workflow example
+
+`examples/blocked_review.py` runs three steps offline: `dates` passes, `links`
+raises a reviewer error and `summary` needs both, so it is blocked by `links`
+alone. The editor callback never runs.
+
+```sh
+python examples/blocked_review.py > blocked.json
+python -m agent_coordinator studio --open
+```
+
+In Studio choose **Open report** and select `blocked.json`. Replay to the end:
+`summary` shows `links` as its blocker, while `dates` stays in the input list
+as accepted. Rewind to see the cause disappear.
+
 ## Benchmark method
 
 Run `agent-coordinator benchmark --rounds 10 --json` or call
