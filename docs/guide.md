@@ -163,6 +163,16 @@ Use **Open report** with review JSON from 0.2 (up to 8 MB), including CLI
 output from either provider. The file stays in the browser. A saved workflow
 contains only the plan and cannot be replayed as a run.
 
+## Shareable counts
+
+To share only numbers from a saved schema version 1 report, run offline:
+
+```bash
+python examples/review_counts.py path/to/report.json
+```
+
+It prints one JSON object with total, accepted, attention, blocked and other-failure step counts plus the callback count, built from an explicit allowlist with no free text, identifiers, times or paths. Counts cannot be replayed as a full report. Never send or upload a report to use it.
+
 ## Blocked workflow example
 
 `examples/blocked_review.py` runs three steps offline: `dates` passes, `links`
