@@ -222,6 +222,37 @@ class PlanTests(unittest.IsolatedAsyncioTestCase):
             await task
         self.assertTrue(stopped.is_set())
 
+    async def test_direct_blocker_order_keeps_declared_dependency_order(self):
+        async def ok(doc, q):
+            return Report("OK", "line 1", "check", "draft")
+
+        async def fail(doc, q):
+            raise RuntimeError("boom")
+
+        steps = [
+            Step("source", "fail", "check source"),
+            Step("links", "fail", "check links"),
+            Step("dates", "ok", "check dates"),
+            Step("edit", "ok", "edit text", ("source",)),
+            Step("summary", "ok", "summarize", ("edit", "dates", "links")),
+        ]
+        out = await run_workflow("doc", steps, handlers={"ok": ok, "fail": fail})
+
+        self.assertEqual(out["stats"]["calls"], 3)
+        checks = {row["name"]: row for row in out["checks"]}
+        self.assertEqual(checks["source"]["status"], "reviewer_error")
+        self.assertEqual(checks["links"]["status"], "reviewer_error")
+        self.assertEqual(checks["dates"]["status"], "accepted")
+        self.assertEqual(checks["edit"]["status"], "blocked")
+        self.assertEqual(checks["edit"]["blocked_by"], ["source"])
+        self.assertEqual(checks["summary"]["status"], "blocked")
+        self.assertEqual(checks["summary"]["blocked_by"], ["edit", "links"])
+
+        events = {(event["step"], event["event"]) for event in out["trace"]}
+        for blocked_step in ("edit", "summary"):
+            self.assertIn((blocked_step, "blocked"), events)
+            self.assertNotIn((blocked_step, "start"), events)
+
 
 class BlockedExampleTests(unittest.TestCase):
     def test_example_emits_a_blocked_summary_without_calling_the_editor(self):
