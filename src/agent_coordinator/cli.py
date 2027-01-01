@@ -17,7 +17,7 @@ from .benchmark import benchmark
 from .core import Reviewer
 from .demo import run_demo
 from .reviews import MAX_BYTES, QUESTIONS, review_document, validate
-from .workflow import parse_plan, run_workflow
+from .workflow import _identifier, parse_plan, run_workflow
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -132,6 +132,22 @@ def _console(text: str) -> str:
     )
 
 
+def _blocked_suffix(check: dict[str, Any]) -> str:
+    needs = check.get("needs")
+    blockers = check.get("blocked_by")
+    if (
+        isinstance(needs, list)
+        and len(needs) <= 31
+        and all(map(_identifier, needs))
+        and isinstance(blockers, list)
+        and 0 < len(blockers) <= len(needs)
+        and all(name in needs for name in blockers)
+        and len(set(blockers)) == len(blockers)
+    ):
+        return f" (blocked by {', '.join(blockers)})"
+    return ""
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
@@ -166,9 +182,10 @@ def main(argv: list[str] | None = None) -> int:
         else:
             for check in result["checks"]:
                 report = check.get("report")
-                print(
-                    f"[{check.get('name', check['reviewer'])}] {report['verdict'] if report else check['status']}"
-                )
+                label = report["verdict"] if report else check["status"]
+                if not report and label == "blocked":
+                    label += _blocked_suffix(check)
+                print(f"[{check.get('name', check['reviewer'])}] {label}")
                 if report:
                     for key in ("finding", "evidence", "next_step", "limitation"):
                         print(_console(f"  {report[key]}"))
