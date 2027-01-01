@@ -1,23 +1,34 @@
 # Agent Coordinator
 
-Координатор распределяет работу между асинхронными исполнителями. Одинаковые запросы к одной версии документа могут использовать общий вызов. При смене версии или состава команды поздний ответ теряет силу.
+[![PyPI](https://img.shields.io/pypi/v/agent-review-coordinator?label=PyPI&color=187257)](https://pypi.org/project/agent-review-coordinator/)
+[![Python](https://img.shields.io/pypi/pyversions/agent-review-coordinator)](https://pypi.org/project/agent-review-coordinator/)
+[![CI](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/actions/workflows/ci.yml)
+[![GitHub downloads](https://img.shields.io/github/downloads/andreyborisovichbusiness-cmyk/agent-review-coordinator/total?label=GitHub%20downloads&color=187257)](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases)
+[![MIT](https://img.shields.io/github/license/andreyborisovichbusiness-cmyk/agent-review-coordinator)](LICENSE)
 
-[Версия 0.2.2](CHANGELOG.md) · [English](README.md) · [Руководство разработчика](docs/guide.md) · [Лицензия MIT](LICENSE)
+Координатор запускает независимые проверки параллельно. Одинаковые запросы к одной версии документа могут использовать общий вызов. При смене версии или состава команды поздний ответ теряет силу.
+
+[Сайт проекта](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru) · [Видео за 40 секунд](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru#demo) · [Руководство](docs/guide.md) · [Версия 0.2.2](CHANGELOG.md) · [English](README.md)
 
 ## Запуск
 
-Нужен Python 3.11 или новее. В Windows распакуйте весь архив и запустите `start-studio.cmd`. Скрипт открывает локальную страницу на русском языке. Окно терминала должно оставаться открытым. Для остановки нажмите Ctrl+C.
-
-На других системах или для установки в виртуальное окружение откройте терминал в папке проекта и выполните команды.
+В виртуальном окружении с Python 3.11 или новее установите пакет с [PyPI](https://pypi.org/project/agent-review-coordinator/). Базовая версия работает локально без ключа API.
 
 ```sh
-python -m pip install .
-python -m agent_coordinator studio --lang ru --open
+python -m pip install agent-review-coordinator
+agent-coordinator demo
+agent-coordinator studio --lang ru --open
 ```
 
-Для установки готового пакета скачайте файл `.whl` из [релиза 0.2.2](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/tag/v0.2.2) и выполните в папке загрузки `python -m pip install ./agent_review_coordinator-0.2.2-py3-none-any.whl`.
+В демо два запроса используют общий вызов. Пока идёт проверка, меняется время открытия музея. В результате поле `current` содержит `10:00`, хотя старый ответ приходит последним. Следующая команда откроет Studio с примером документа. Для остановки нажмите Ctrl+C в терминале.
 
-![Три проверки и сводка редактора](docs/studio-ru.jpg)
+[![Как Studio проверяет путеводитель и измеряет число вызовов](docs/media/poster.jpg)](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru#demo)
+
+[Скачать MP4](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/media/demo.mp4) · [Текст видео](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru#transcript) · [Сравнить число вызовов](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru#benchmark)
+
+Для команд с файлами из `examples/` клонируйте [репозиторий](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator) или распакуйте [исходный архив](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/tag/v0.2.2). Выполняйте эти команды в корне проекта. Для установки из исходников используйте `python -m pip install .`. В Windows можно открыть Studio прямо из папки проекта через `start-studio.cmd`.
+
+[Задачи для первого вклада](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Поделиться опытом интеграции](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/issues/new?template=integration.md)
 
 ## Первая проверка
 
@@ -91,7 +102,7 @@ agent-coordinator review examples/guide.md --plan workflow.json --lang ru --max-
 
 ## OpenAI Agents SDK
 
-Установите расширение командой `python -m pip install ".[agents]"`. Задайте ключ через переменную окружения `OPENAI_API_KEY` и замените `MODEL_ID` на доступную вам модель с поддержкой структурированных ответов. Следующая команда отправляет пример в OpenAI и может повлечь расходы.
+Установите расширение командой `python -m pip install "agent-review-coordinator[agents]"`. Задайте ключ через переменную окружения `OPENAI_API_KEY` и замените `MODEL_ID` на доступную вам модель с поддержкой структурированных ответов. Следующая команда отправляет пример в OpenAI и может повлечь расходы.
 
 ```sh
 agent-coordinator review examples/guide.md --plan examples/review.json --provider agents --model MODEL_ID --allow-remote --lang ru --max-calls 3 --json > review-v1.json

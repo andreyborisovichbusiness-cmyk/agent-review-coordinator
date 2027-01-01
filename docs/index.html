@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Coordinator · Concurrent document reviews in Python</title>
+  <meta name="description" content="Share overlapping reviewer calls, discard stale replies and replay a document review. Try Agent Coordinator locally with Python 3.11 or newer.">
+  <meta name="theme-color" content="#f8f9f2">
+  <meta property="og:title" content="Agent Coordinator">
+  <meta property="og:description" content="Three checks. One editor. See a local Python review in 40 seconds.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/media/poster.jpg">
+  <meta property="og:url" content="https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/">
+  <link rel="icon" href="media/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-ru="К содержанию">Skip to content</a>
+<header><nav class="wrap">
+  <a class="brand" href="#main"><img src="media/mark.svg" alt="" width="34" height="34">Agent Coordinator</a>
+  <a class="wide" href="#demo" data-ru="Видео">Demo</a>
+  <a class="wide" href="#benchmark" data-ru="Замеры">Benchmark</a>
+  <a class="wide" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/docs/guide.md" data-ru="Руководство">Guide</a>
+  <a id="language" lang="ru" hreflang="ru" href="?lang=ru" aria-label="На русском">RU</a>
+  <a class="gh" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator" aria-label="GitHub">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.57v-2.25c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.76-1.34-1.76-1.1-.74.08-.73.08-.73 1.21.09 1.85 1.25 1.85 1.25 1.07 1.84 2.82 1.3 3.51.99.11-.78.42-1.3.76-1.6-2.67-.3-5.48-1.34-5.48-5.94 0-1.31.47-2.39 1.24-3.22-.12-.31-.53-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.29-1.23 3.29-1.23.66 1.65.25 2.87.12 3.18a4.62 4.62 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.49 5.93.43.37.82 1.1.82 2.22v3.31c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg>
+    <span>GitHub</span>
+  </a>
+</nav></header>
+<main id="main">
+  <div class="wrap hero">
+    <div class="intro">
+      <div class="eyebrow"><a href="https://pypi.org/project/agent-review-coordinator/0.2.2/">PyPI v0.2.2</a><i></i> Python 3.11+ <i></i> <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/LICENSE">MIT</a></div>
+      <h1><span data-ru="Одна проверка.">Share the work.</span><br><em data-ru="Актуальный ответ.">Keep the latest.</em></h1>
+      <p data-ru="Координатор запускает проверки параллельно, объединяет одинаковые запросы и отклоняет опоздавшие ответы на старую версию документа.">Run reviewers in parallel, share duplicate requests while work is in progress and keep late replies from replacing the current answer.</p>
+      <div class="install">
+        <span aria-hidden="true">$</span>
+        <code id="pip">pip install agent-review-coordinator</code>
+        <button id="copy" aria-label="Copy install command" title="Copy install command"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16q-1 0-1-2V5q0-2 2-2h9q2 0 2 2"/></svg></button>
+        <output id="copied"></output>
+      </div>
+      <div class="links"><a id="watch" href="#demo"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 2l12 7-12 7z"/></svg><span data-ru="Смотреть · 40 с">Watch demo · 40s</span></a>
+        <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/docs/guide.md"><span data-ru="Руководство">Read the guide</span> ↗</a></div>
+    </div>
+    <section class="trace" aria-labelledby="tracetitle">
+      <div class="tracetop"><h2 id="tracetitle"><span class="pulse"></span><span data-ru="Музей · время открытия">Museum opening time</span></h2>
+      <button id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 3v7h7"/></svg><span data-ru="Повтор">Replay</span></button></div>
+      <svg class="graph" viewBox="0 0 500 237" aria-hidden="true">
+        <g class="wires">
+          <path id="a" d="M46 35 H74 C111 35 94 69 136 69 H175"/>
+          <path id="b" d="M46 103 H74 C111 103 94 69 136 69 H175"/>
+          <path id="c" d="M46 190 H175"/>
+          <path id="d" d="M303 69 H354 C392 69 372 35 411 35 H451"/>
+          <path id="e" d="M303 190 H451"/>
+        </g>
+        <g class="input"><circle cx="29" cy="35" r="19"/><circle cx="29" cy="103" r="19"/><circle cx="29" cy="190" r="19"/></g>
+        <g class="letters"><text x="29" y="41">A</text><text x="29" y="109">B</text><text x="29" y="196">C</text></g>
+        <g id="early"><rect x="175" y="21" width="128" height="96" rx="15" class="node"/>
+          <text x="239" y="51" class="small" data-ru="Версия 1">Draft 1</text>
+          <text x="239" y="92" class="hour">09:00</text></g>
+        <g id="late"><rect x="175" y="142" width="128" height="92" rx="15" class="node now"/>
+          <text x="239" y="171" class="small" data-ru="Версия 2">Draft 2</text>
+          <text x="239" y="211" class="hour live">10:00</text></g>
+        <g id="old"><circle cx="469" cy="35" r="19" fill="#fabc94"/><path class="symbol" d="M462 28l14 14m0-14-14 14"/>
+          <text x="487" y="95" class="result" data-ru="Устарело">Superseded</text></g>
+        <g id="accepted"><circle cx="469" cy="190" r="19" fill="#bbf68d"/><path class="symbol" d="M460 190l6 6 12-13"/>
+          <text x="487" y="155" class="result" data-ru="Принято">Accepted</text></g>
+        <g class="particles"><circle r="5"/><circle r="5"/><circle r="5"/><circle r="5"/><circle r="5"/></g>
+      </svg>
+      <p id="status" role="status" data-ru="Первый ответ пришёл позже. В силе остаётся 10:00.">The first reply arrived last. The guide still says 10:00.</p>
+      <div class="numbers">
+        <div><b>3</b><span data-ru="запроса">requests</span></div>
+        <div><b>2</b><span data-ru="вызова">reviewer calls</span></div>
+        <div><b>1</b><span data-ru="общий вызов">shared call</span></div>
+      </div>
+    </section>
+  </div>
+  <section id="demo" class="band">
+    <div class="wrap film">
+      <div>
+        <p class="kicker" data-ru="Локальный пример">Local walkthrough</p>
+        <h2 data-ru="От черновика до отчёта">From draft to report</h2>
+        <p data-ru="Проследите за тремя проверками в Studio. Исправьте дату и пустую ссылку, запустите проверку снова и сравните отчёты.">Follow three reviewers in Studio. Fix an ambiguous date and a missing link, then run the checks again to see what changed.</p>
+        <code class="terminal" data-ru="agent-coordinator studio --lang ru --open">agent-coordinator studio --open</code>
+        <p class="minor" data-ru="Базовая версия работает локально без ключа API.">The base package runs locally without an API key.</p>
+        <a href="media/demo.mp4" download="agent-coordinator-0.2.2.mp4" class="under" data-ru="Скачать MP4 · 1,9 МБ ↓">Download MP4 · 1.9 MB ↓</a>
+      </div>
+      <div class="player">
+        <video id="video" controls playsinline preload="none" width="1440" height="810" poster="media/poster.jpg" aria-label="Agent Coordinator Studio">
+          <source src="media/demo.mp4" type="video/mp4">
+          <track kind="subtitles" src="media/en.vtt" srclang="en" label="English">
+          <track kind="subtitles" src="media/ru.vtt" srclang="ru" label="Русский">
+          <a href="media/demo.mp4">MP4</a>
+        </video>
+        <details id="transcript"><summary data-ru="Текст видео">Video transcript</summary>
+          <p data-ru="В путеводителе по музею три проверки передают отчёты редактору. В записи видно восемь событий. Неясно, что означает 04/05, а вместо адреса ссылки стоит решётка. После правки на 2027-05-04 и guide.pdf прежний отчёт исчезает. При новом запуске все три проверки проходят.">Three reviewers pass reports to an editor. The replay shows eight events. The museum guide contains an ambiguous date, 04/05, and a link with a placeholder. Changing the date to 2027-05-04 and adding guide.pdf clears the old report. All three checks pass on the next run.</p>
+          <p data-ru="В отдельном примере два запроса используют общий вызов. Время открытия меняется с 09:00 на 10:00. Поздний ответ по старой версии отклонён. В тесте четыре одновременные копии снижают число вызовов со 120 до 30. При раздельных запусках остаётся 120 вызовов.">In a separate example two requests share a review. The opening time changes from 09:00 to 10:00. The old reply arrives late and is discarded. In the benchmark, four simultaneous copies reduce calls from 120 to 30. Separate waves still use 120 calls.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+  <section class="wrap results" id="benchmark">
+    <p class="kicker" data-ru="10 раундов · 120 запросов">10 rounds · 120 requests</p>
+    <h2 data-ru="Когда можно сэкономить вызовы?">When does sharing save calls?</h2>
+    <p data-ru="Выберите один из четырёх локальных тестов. Во всех сценариях результаты совпали с прямым запуском.">Choose a recorded local workload. Every report matched the direct run.</p>
+    <div class="compare">
+      <div class="cases">
+        <button aria-pressed="false" data-case="distinct" data-ru="Разные запросы">Distinct requests</button>
+        <button aria-pressed="false" data-case="pairs" data-ru="Две копии сразу">Two copies together</button>
+        <button aria-pressed="true" data-case="burst" data-ru="Четыре копии сразу">Four copies together</button>
+        <button aria-pressed="false" data-case="sequential" data-ru="Четыре волны по очереди">Four separate waves</button>
+      </div>
+      <div class="chart" aria-live="polite" aria-atomic="true">
+        <div class="labels"><span data-ru="Напрямую">Direct calls</span><strong>120</strong></div><div class="bar"></div>
+        <div class="labels"><span data-ru="Через координатор">Coordinated calls</span><strong id="calls">30</strong></div><div class="bar green"><div></div></div>
+        <p><strong id="saved">75%</strong> <span data-ru="вызовов сэкономлено">of calls saved</span></p>
+      </div>
+    </div>
+    <p class="minor" data-ru="Это число запусков локальных функций на синтетических данных. Стоимость API, расход токенов и задержка зависят от вашего приложения.">This synthetic benchmark counts local callback starts. API costs, token use and latency depend on your application.</p>
+    <code class="terminal">agent-coordinator benchmark --rounds 10</code>
+    <div class="links"><a class="under" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/docs/guide.md#benchmark-method" data-ru="Методика ↗">Benchmark method ↗</a>
+      <a class="under" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/issues/new?template=integration.md" data-ru="Рассказать о своём запуске ↗">Share your results ↗</a></div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <a href="#main" class="brand"><img src="media/mark.svg" alt="" width="29" height="29">Agent Coordinator</a>
+  <a href="https://pypi.org/project/agent-review-coordinator/">PyPI</a>
+  <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator">GitHub</a>
+  <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/docs/guide.md#openai-agents-sdk">Agents SDK</a>
+  <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/CONTRIBUTING.md" data-ru="Участие">Contribute</a>
+  <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/LICENSE">MIT</a>
+</div></footer>
+</body>
+</html>
