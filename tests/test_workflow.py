@@ -1,6 +1,9 @@
 import asyncio
 import json
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock
 
 from agent_coordinator import Report, Step, parse_plan, review_document, run_workflow
@@ -218,3 +221,26 @@ class PlanTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(asyncio.CancelledError):
             await task
         self.assertTrue(stopped.is_set())
+
+
+class BlockedExampleTests(unittest.TestCase):
+    def test_example_emits_a_blocked_summary_without_calling_the_editor(self):
+        example = Path(__file__).resolve().parents[1] / "examples" / "blocked_review.py"
+        completed = subprocess.run(
+            [sys.executable, str(example)], capture_output=True, text=True, check=True
+        )
+        result = json.loads(completed.stdout)
+        self.assertEqual([row["name"] for row in result["checks"]], ["dates", "links", "summary"])
+        checks = {row["name"]: row for row in result["checks"]}
+        self.assertEqual(checks["dates"]["status"], "accepted")
+        self.assertEqual(checks["dates"]["report"]["verdict"], "pass")
+        self.assertEqual(checks["links"]["status"], "reviewer_error")
+        self.assertEqual(checks["summary"]["status"], "blocked")
+        self.assertEqual(checks["summary"]["blocked_by"], ["links"])
+        self.assertEqual(result["stats"]["calls"], 2)
+        events = [(event["step"], event["event"]) for event in result["trace"]]
+        self.assertEqual(
+            [entry for entry in events if entry[1] == "start"],
+            [("dates", "start"), ("links", "start")],
+        )
+        self.assertIn(("summary", "blocked"), events)
