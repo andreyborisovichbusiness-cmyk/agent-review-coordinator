@@ -26,6 +26,7 @@ class RefusedReport(InvalidReport):
 
 
 MAX_BYTES = 64_000
+_EXCERPT_LENGTH = 140
 QUESTIONS = {
     "dates": "Flag numeric dates with ambiguous month and day. Suggest an unambiguous date.",
     "links": "Find empty or placeholder Markdown link destinations. Do not fetch any links.",
@@ -89,17 +90,25 @@ def local_reviewers(language: str = "en") -> dict[str, Reviewer]:
         matches: list[str] = []
         lines = doc.excerpt.splitlines()
         for number, line in enumerate(lines, start=1):
+            excerpt = line.strip()
+            start = 0
             if name == "dates":
                 hit = _DATE.search(line) is not None
             elif name == "links":
-                hit = _LINK.search(line) is not None
+                link = _LINK.search(excerpt)
+                hit = link is not None
+                if link:
+                    # Shift only far enough to include the first placeholder's closing parenthesis.
+                    start = max(0, link.end() - _EXCERPT_LENGTH)
             else:
                 hit = bool(_MARK.search(line)) or any(
                     len(s.split()) > 30 for s in re.split(r"[.!?。]+", line)
                 )
             if hit:
-                excerpt = line.strip()
-                matches.append(f"L{number} · {excerpt[:140]}" + ("…" if len(excerpt) > 140 else ""))
+                end = start + _EXCERPT_LENGTH
+                before = "…" if start else ""
+                after = "…" if len(excerpt) > end else ""
+                matches.append(f"L{number} · {before}{excerpt[start:end]}{after}")
         if matches:
             evidence = "\n".join(matches[:5])
             if len(matches) > 5:

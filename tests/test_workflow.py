@@ -50,6 +50,34 @@ class DocumentTests(unittest.IsolatedAsyncioTestCase):
         out = await review_document(doc, checks=["clarity"])
         self.assertTrue(out["checks"][0]["report"]["evidence"].endswith("+45"))
 
+    async def test_link_evidence_shows_late_placeholder_and_short_unicode_link(self):
+        line = "x" * 160 + " [Map](#)"
+        doc = f"All clear\n{line}\n[Карта]()"
+        result = await review_document(doc, checks=["links"])
+        report = result["checks"][0]["report"]
+        self.assertEqual(report["verdict"], "attention")
+        self.assertEqual(report["evidence"], f"L2 · …{line[-140:]}\nL3 · [Карта]()")
+
+    async def test_link_evidence_keeps_first_match_and_five_line_limit(self):
+        line = "  " + "界" * 150 + " [First](TODO) " + "y" * 160 + " [Second](#)"
+        result = await review_document("\n".join([line] * 6), checks=["links"])
+        evidence = result["checks"][0]["report"]["evidence"].splitlines()
+        self.assertEqual(len(evidence), 6)
+        self.assertEqual(evidence[-1], "+1")
+        for number, row in enumerate(evidence[:5], 1):
+            self.assertTrue(row.startswith(f"L{number} · …"))
+            self.assertTrue(row.endswith("…"))
+            self.assertIn("[First](TODO)", row)
+            self.assertNotIn("[Second]", row)
+            self.assertLessEqual(len(row.split(" · ")[1].strip("…")), 140)
+
+    async def test_link_evidence_keeps_destination_inside_oversized_match(self):
+        line = "x" * 160 + "[Map](" + " " * 80 + "https://" + " " * 80 + ")"
+        result = await review_document(line, checks=["links"])
+        evidence = result["checks"][0]["report"]["evidence"]
+        self.assertIn("https://", evidence)
+        self.assertLessEqual(len(evidence.split(" · ")[1].strip("…")), 140)
+
 
 class PlanTests(unittest.IsolatedAsyncioTestCase):
     async def test_topology_direct_inputs_only_and_output_order(self):
