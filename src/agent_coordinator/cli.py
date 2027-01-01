@@ -79,6 +79,20 @@ def _read(filename: str) -> str:
     return raw.decode("utf-8-sig")
 
 
+def _parse_checks(raw: str) -> list[str]:
+    entries = [part.strip() for part in raw.split(",")]
+    valid = ", ".join(QUESTIONS)
+    if any(not entry for entry in entries):
+        raise ValueError(f"--checks cannot contain empty entries; choose from {valid}")
+    if any(entry not in QUESTIONS for entry in entries):
+        raise ValueError(f"unknown check name in --checks; choose from {valid}")
+    if len(set(entries)) != len(entries):
+        raise ValueError(
+            f"duplicate check name in --checks; each check can appear only once ({valid})"
+        )
+    return entries
+
+
 async def _batch(args: argparse.Namespace) -> dict[str, Any]:
     remote = args.provider in ("openai", "agents")
     if remote and not (args.allow_remote and args.model and args.model.strip()):
@@ -91,7 +105,8 @@ async def _batch(args: argparse.Namespace) -> dict[str, Any]:
     if args.plan == "-":
         raise ValueError("provide a separate plan file")
     steps = parse_plan(json.loads(_read(args.plan))) if args.plan is not None else ()
-    checks = validate(text, [s.strip() for s in args.checks.split(",")], args.lang)
+    selected = _parse_checks(args.checks)
+    checks = validate(text, selected, args.lang)
     if len(steps or checks) > args.max_calls:
         raise ValueError("selected checks exceed --max-calls")
     options: dict[str, Any] = dict(
