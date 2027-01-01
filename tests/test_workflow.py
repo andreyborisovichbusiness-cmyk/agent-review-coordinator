@@ -52,6 +52,21 @@ class DocumentTests(unittest.IsolatedAsyncioTestCase):
 
 
 class PlanTests(unittest.IsolatedAsyncioTestCase):
+    async def test_named_steps_with_the_same_reviewer_and_question_stay_distinct(self):
+        names = ("right", "left")
+        steps = [Step(name, "links", "Check URLs") for name in names]
+        out = await run_workflow("See [map](#).", steps)
+
+        self.assertEqual(out["stats"]["calls"], 2)
+        self.assertEqual(out["stats"]["shared"], 0)
+        self.assertEqual(
+            [(row["name"], row["status"]) for row in out["checks"]],
+            [("right", "accepted"), ("left", "accepted")],
+        )
+        for name in names:
+            events = [entry["event"] for entry in out["trace"] if entry["step"] == name]
+            self.assertEqual(events, ["start", "finish"])
+
     async def test_topology_direct_inputs_only_and_output_order(self):
         seen = {}
 
