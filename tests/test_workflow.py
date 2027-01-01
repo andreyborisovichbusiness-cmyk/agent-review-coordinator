@@ -53,6 +53,21 @@ class DocumentTests(unittest.IsolatedAsyncioTestCase):
         out = await review_document(doc, checks=["clarity"])
         self.assertTrue(out["checks"][0]["report"]["evidence"].endswith("+45"))
 
+    async def test_clarity_evidence_keeps_first_marker(self):
+        cases = [
+            ("x" * 138 + " TODO", "TODO"),
+            ("x" * 160 + " TODO " + "y" * 50 + " FIXME", "TODO"),
+            ("   " + "界" * 160 + " TODO", "TODO"),
+            ("TODO short", "TODO"),
+        ]
+        for line, marker in cases:
+            result = await review_document(line, checks=["clarity"])
+            evidence = result["checks"][0]["report"]["evidence"]
+            self.assertIn(marker, evidence)
+            self.assertLessEqual(len(evidence.split(" · ", 1)[1].strip("…")), 140)
+        result = await review_document("word " * 40, checks=["clarity"])
+        evidence = result["checks"][0]["report"]["evidence"]
+        self.assertTrue(evidence.startswith("L1 · word"))
     async def test_date_evidence_keeps_a_date_crossing_the_excerpt_boundary(self):
         line = "x" * 135 + " 04/05/2027"
         result = await review_document(f"Intro\n{line}\nDue 4/5/27", checks=["dates"])
