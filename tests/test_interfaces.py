@@ -56,6 +56,33 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(invoke("review", str(self.file.parent))[0], 2)
         self.assertEqual(invoke("studio", "--port", "-1")[0], 2)
 
+    def invoke_stdin(self, raw: bytes, *args: str):
+        stream = io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8")
+        with patch("sys.stdin", stream):
+            return invoke("review", "-", *args)
+
+    def test_stdin_accepts_bom_and_keeps_link_evidence_readable(self):
+        status, out, _ = self.invoke_stdin(
+            b"\xef\xbb\xbf[link](#)", "--checks", "links", "--json", "--fail-on-attention"
+        )
+        self.assertEqual(status, 1)
+        report = json.loads(out)
+        self.assertNotIn("\\ufeff", json.dumps(report))
+
+    def test_stdin_accepts_exact_byte_limit(self):
+        status, out, err = self.invoke_stdin(b"a" * 64000, "--checks", "links", "--json")
+        self.assertEqual(status, 0)
+        self.assertEqual(json.loads(out)["provider"], "local")
+        self.assertEqual(err, "")
+
+    def test_stdin_rejects_oversized_and_invalid_utf8(self):
+        for raw in (b"a" * 64001, b"\xff"):
+            with self.subTest(size=len(raw)):
+                status, out, err = self.invoke_stdin(raw, "--checks", "links", "--json")
+                self.assertEqual(status, 2)
+                self.assertEqual(out, "")
+                self.assertIn("input", err.lower())
+
     def test_benchmark_output_and_limits(self):
         self.assertIn("Coordinated", invoke("benchmark", "--rounds", "1")[1])
         report = json.loads(invoke("benchmark", "--rounds", "2", "--json")[1])
