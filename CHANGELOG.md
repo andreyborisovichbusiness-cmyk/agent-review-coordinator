@@ -6,6 +6,7 @@
 - Cover distinct workflow steps with identical reviewer questions. The regression test checks call counts, declaration order and independent traces. Thanks to @victoralejandrobr0882-ux (#5).
 - Reveal direct blockers when Studio playback reaches a blocked event. Rewinding hides the cause. Reports without a usable blocker list keep the generic status. Thanks to @victoralejandrobr0882-ux (#6).
 - Give the status column more room on small screens so that long labels fit.
+- Fix intermittent connection resets on Windows when Studio rejects a POST before reading its body.
 
 ## 0.2.0
 

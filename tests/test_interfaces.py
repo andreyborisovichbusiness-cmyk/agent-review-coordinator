@@ -7,11 +7,11 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from agent_coordinator import parse_plan
 from agent_coordinator.cli import main
-from agent_coordinator.studio import make_server
+from agent_coordinator.studio import Handler, make_server
 
 
 def invoke(*args):
@@ -79,6 +79,40 @@ class CommandTests(unittest.TestCase):
         result = invoke("review", str(self.file), "--plan", str(plan), "--json")
         self.assertEqual(json.loads(result[1])["checks"][0]["name"], "check")
         self.assertEqual(json.loads(invoke("demo")[1])["current"], "10:00")
+
+
+class RejectedPostTests(unittest.TestCase):
+    def handler(self, length):
+        handler = object.__new__(Handler)
+        handler.headers = http.client.HTTPMessage()
+        handler.headers["Content-Length"] = length
+        handler.connection = Mock()
+        handler.rfile = io.BytesIO(b"{}extra")
+        handler._reply = Mock()
+        return handler
+
+    def test_sends_rejection_before_discarding_only_the_declared_body(self):
+        handler = self.handler("2")
+        handler._reply.side_effect = lambda _: self.assertEqual(handler.rfile.tell(), 0)
+        handler._reject_post(403)
+        handler._reply.assert_called_once_with(403)
+        self.assertTrue(handler.close_connection)
+        self.assertEqual(handler.rfile.read(), b"extra")
+
+    def test_never_drains_ambiguous_or_oversized_bodies(self):
+        for size, extra in [
+            ("400000", {}),
+            ("invalid", {}),
+            ("2", {"Content-Length": "2"}),
+            ("2", {"Transfer-Encoding": "chunked"}),
+        ]:
+            with self.subTest(size=size, extra=extra):
+                handler = self.handler(size)
+                for key, value in extra.items():
+                    handler.headers[key] = value
+                handler._reject_post(415)
+                handler._reply.assert_called_once_with(415)
+                self.assertEqual(handler.rfile.tell(), 0)
 
 
 class StudioTests(unittest.TestCase):

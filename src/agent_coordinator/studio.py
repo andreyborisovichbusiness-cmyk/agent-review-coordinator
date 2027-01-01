@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import time
 import webbrowser
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -60,26 +61,50 @@ class Handler(BaseHTTPRequestHandler):
         name, mime = asset
         self._reply(200, files("agent_coordinator").joinpath("static", name).read_bytes(), mime)
 
+    def _body_size(self) -> int:
+        lengths = self.headers.get_all("Content-Length") or []
+        if len(lengths) != 1 or "Transfer-Encoding" in self.headers:
+            return 0
+        size = int(lengths[0])
+        return size if 1 <= size <= 6 * MAX_BYTES + 1024 else 0
+
+    def _reject_post(self, status: int) -> None:
+        self.close_connection = True
+        self._reply(status)
+        # Windows can reset a connection closed with unread POST data. Send
+        # the rejection first, then discard framed bytes without parsing them.
+        try:
+            remaining = self._body_size()
+            deadline = time.monotonic() + 0.25
+            while remaining and (wait := deadline - time.monotonic()) > 0:
+                self.connection.settimeout(wait)
+                chunk = self.rfile.read1(min(remaining, 8192))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+        except (OSError, ValueError):
+            return
+
     def do_POST(self) -> None:
         if (
             not self._valid_host()
             or self.headers.get_all("Origin") != [f"http://{self.headers['Host']}"]
             or self.headers.get("X-Review") != "local"
         ):
-            self._reply(403)
+            self._reject_post(403)
             return
         if self.path not in ("/api/review", "/api/demo", "/api/benchmark"):
-            self._reply(404)
+            self._reject_post(404)
             return
         if (
             self.headers.get_content_type() != "application/json"
             or "Transfer-Encoding" in self.headers
         ):
-            self._reply(415)
+            self._reject_post(415)
             return
         try:
-            lengths = self.headers.get_all("Content-Length") or []
-            if len(lengths) != 1 or not 1 <= (size := int(lengths[0])) <= 6 * MAX_BYTES + 1024:
+            size = self._body_size()
+            if not size:
                 self._reply(413)
                 return
             body = json.loads(self.rfile.read(size).decode("utf-8"))
