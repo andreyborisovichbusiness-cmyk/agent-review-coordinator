@@ -78,6 +78,19 @@ class DocumentTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("https://", evidence)
         self.assertLessEqual(len(evidence.split(" · ")[1].strip("…")), 140)
 
+    async def test_date_evidence_keeps_first_late_match_visible(self):
+        lines = [
+            "  " + "界" * 150 + " 04/05/2027 and 06/07/2027",
+            "short 08/09/2027",
+        ]
+        result = await review_document("\n".join(lines), checks=["dates"])
+        evidence = result["checks"][0]["report"]["evidence"].splitlines()
+        self.assertEqual(len(evidence), 2)
+        self.assertIn("04/05/2027", evidence[0])
+        self.assertNotIn("06/07/2027", evidence[0])
+        self.assertIn("08/09/2027", evidence[1])
+        self.assertLessEqual(len(evidence[0].split(" · ")[1].strip("…")), 140)
+
 
 class PlanTests(unittest.IsolatedAsyncioTestCase):
     async def test_named_steps_with_the_same_reviewer_and_question_stay_distinct(self):

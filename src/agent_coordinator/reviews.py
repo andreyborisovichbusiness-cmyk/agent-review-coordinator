@@ -93,7 +93,11 @@ def local_reviewers(language: str = "en") -> dict[str, Reviewer]:
             excerpt = line.strip()
             start = 0
             if name == "dates":
-                hit = _DATE.search(line) is not None
+                date = _DATE.search(excerpt)
+                hit = date is not None
+                if date:
+                    # Keep the first date visible when it falls beyond the excerpt window.
+                    start = min(max(0, date.start()), max(0, date.end() - _EXCERPT_LENGTH))
             elif name == "links":
                 link = _LINK.search(excerpt)
                 hit = link is not None
