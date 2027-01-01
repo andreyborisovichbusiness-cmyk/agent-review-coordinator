@@ -61,6 +61,9 @@ check blocked the editor, advance to the blocked event to see which direct
 input failed. Rewind to an earlier event to inspect the preceding checks.
 Try the [offline blocked workflow](docs/guide.md#blocked-workflow-example)
 to see a failed link check stop the editor while the date check succeeds.
+To run an end-to-end review and replay from an empty directory without
+cloning the repository, follow the
+[empty-directory walkthrough](docs/guide.md#empty-directory-walkthrough).
 
 ## Measure call savings
 
