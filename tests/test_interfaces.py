@@ -37,6 +37,49 @@ class CommandTests(unittest.TestCase):
         )
         self.assertEqual(invoke("review", str(self.file), "--max-calls", "2")[0], 2)
 
+    def test_blocked_steps_show_only_direct_blockers(self):
+        step = {
+            "name": "summary",
+            "reviewer": "editor",
+            "status": "blocked",
+            "needs": ["dates", "links"],
+        }
+        for fields, suffix in [
+            ({"blocked_by": ["links"]}, " (blocked by links)"),
+            ({"blocked_by": ["links", "dates"]}, " (blocked by links, dates)"),
+            ({}, ""),
+            ({"blocked_by": []}, ""),
+            ({"blocked_by": "links"}, ""),
+            ({"blocked_by": ["links", "missing"]}, ""),
+            ({"blocked_by": ["links", "links"]}, ""),
+            ({"blocked_by": ["links", {}]}, ""),
+            ({"blocked_by": ["links"], "needs": "links"}, ""),
+            ({"blocked_by": ["bad\x1b[2J"], "needs": ["bad\x1b[2J"]}, ""),
+        ]:
+            result = {"checks": [step | fields], "stats": {"calls": 2}}
+            with (
+                self.subTest(fields=fields),
+                patch("agent_coordinator.cli._batch", return_value=result),
+            ):
+                self.assertEqual(
+                    invoke("review", str(self.file)),
+                    (3, f"[summary] blocked{suffix}\nCalls — 2 / 3\n", ""),
+                )
+
+    def test_blocked_json_keeps_workflow_fields(self):
+        step = {
+            "reviewer": "editor",
+            "status": "blocked",
+            "needs": ["links"],
+            "blocked_by": ["links"],
+        }
+        result = {"checks": [step], "stats": {"calls": 1}}
+        expected = json.dumps(result | {"provider": "local"}, indent=2) + "\n"
+        with patch("agent_coordinator.cli._batch", return_value=result):
+            code, out, err = invoke("review", str(self.file), "--json")
+        self.assertEqual((code, err), (3, ""))
+        self.assertEqual(out, expected)
+
     def test_remote_requires_explicit_consent_model_and_key(self):
         with patch.dict(os.environ, {}, clear=True):
             for args in [

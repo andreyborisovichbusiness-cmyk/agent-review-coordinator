@@ -100,6 +100,9 @@ and link checks can start independently. A failed dependency blocks its
 editor while unrelated work continues. A successful check can flag an issue
 for the editor. The second example registers two custom Python callbacks.
 
+Without `--json`, the CLI lists direct blockers. For example, if only the
+link check fails, it prints `[decision] blocked (blocked by references)`.
+
 In Studio, **Save workflow** exports just the steps. **Save JSON** includes
 findings and may contain document excerpts. To reuse a saved four-step plan,
 run `agent-coordinator review examples/guide.md --plan workflow.json --max-calls 4`.
