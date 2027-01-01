@@ -6,19 +6,23 @@ Agent Coordinator is a Python library and command-line tool for coordinating
 asynchronous reviewers. Run independent agents in parallel, give an editor
 only the reports it needs and stop a late reply from replacing a newer answer.
 
-**[0.2.1](CHANGELOG.md)** · [OpenAI Agents SDK](docs/guide.md#openai-agents-sdk) · [Replay a review](#replay-a-review) · [Measure call savings](#measure-call-savings)
+**[0.2.2](CHANGELOG.md)** · [OpenAI Agents SDK](docs/guide.md#openai-agents-sdk) · [Replay a review](#replay-a-review) · [Measure call savings](#measure-call-savings)
 
 [Русская инструкция](README.ru.md) · [Python API and workflow format](docs/guide.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ## Try it in a minute
 
-From a checkout, use Python 3.11 or newer in a virtual environment.
+Use Python 3.11 or newer in a virtual environment. From a checkout run
 
 ```sh
 python -m pip install .
 agent-coordinator demo
 agent-coordinator studio --open
 ```
+
+For a prebuilt package, download the wheel from
+[GitHub Releases](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/tag/v0.2.2)
+and install it with `python -m pip install ./agent_review_coordinator-0.2.2-py3-none-any.whl`.
 
 The base package has **no runtime dependencies**. The browser workspace runs
 on the loopback interface and uses local rules only. No account or API key is
@@ -43,6 +47,8 @@ reports from the [OpenAI Agents SDK adapter](docs/guide.md#openai-agents-sdk).
 Opening a file runs no agents and sends no data to a provider. If a failed
 check blocked the editor, advance to the blocked event to see which direct
 input failed. Rewind to an earlier event to inspect the preceding checks.
+Try the [offline blocked workflow](docs/guide.md#blocked-workflow-example)
+to see a failed link check stop the editor while the date check succeeds.
 
 ## Measure call savings
 
@@ -166,4 +172,4 @@ python -m unittest discover -s tests -v
 ```
 
 The optional SDK tests use an in-process transport and skip when the extra
-is absent. See [release notes](CHANGELOG.md) for the changes in version 0.2.1.
+is absent. See [release notes](CHANGELOG.md) for the changes in version 0.2.2.

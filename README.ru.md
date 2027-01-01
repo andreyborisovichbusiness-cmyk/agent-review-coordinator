@@ -2,7 +2,7 @@
 
 Координатор распределяет работу между асинхронными исполнителями. Одинаковые запросы к одной версии документа могут использовать общий вызов. При смене версии или состава команды поздний ответ теряет силу.
 
-[English](README.md) · [Руководство разработчика](docs/guide.md) · [Лицензия MIT](LICENSE)
+[Версия 0.2.2](CHANGELOG.md) · [English](README.md) · [Руководство разработчика](docs/guide.md) · [Лицензия MIT](LICENSE)
 
 ## Запуск
 
@@ -14,6 +14,8 @@
 python -m pip install .
 python -m agent_coordinator studio --lang ru --open
 ```
+
+Для установки готового пакета скачайте файл `.whl` из [релиза 0.2.2](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/tag/v0.2.2) и выполните в папке загрузки `python -m pip install ./agent_review_coordinator-0.2.2-py3-none-any.whl`.
 
 ![Три проверки и сводка редактора](docs/studio-ru.jpg)
 
@@ -76,6 +78,8 @@ agent-coordinator review examples/guide.md --plan workflow.json --lang ru --max-
 ```
 
 Последняя команда предполагает, что сохранённый из интерфейса сценарий `workflow.json` находится в текущей папке. Встроенный предел командной строки составляет три вызова. Для трёх проверок и редактора укажите четыре.
+
+Если обязательная проверка не удалась, в текстовом отчёте рядом с заблокированным шагом видна причина, например `[summary] blocked (blocked by links)`. В [локальном примере](examples/blocked_review.py) проверка дат завершается успешно, а проверка ссылок останавливает редактора. Выполните `python examples/blocked_review.py > blocked.json`, нажмите **Открыть отчёт** в Studio и выберите этот файл. Перемотайте запись до конца, чтобы увидеть причину блокировки.
 
 ## Свои агенты и модели
 

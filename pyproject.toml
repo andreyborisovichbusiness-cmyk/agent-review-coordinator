@@ -4,15 +4,36 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agent-review-coordinator"
-version = "0.2.1"
+version = "0.2.2"
 description = "Coordinate concurrent agent reviews, share duplicate work and reject stale answers."
-readme = "README.md"
+readme = {file = "PYPI.md", content-type = "text/markdown"}
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "Andrey Borisovich"}]
 keywords = ["asyncio", "agents", "orchestration", "document-review", "singleflight"]
 dependencies = []
+classifiers = [
+    "Environment :: Console",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator"
+Repository = "https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator"
+Documentation = "https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/docs/guide.md"
+Issues = "https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/issues"
+Changelog = "https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 openai = ["openai>=2.0,<4", "pydantic>=2,<3"]
@@ -28,7 +49,7 @@ packages = ["src/agent_coordinator"]
 include = [
     "/src/agent_coordinator", "/tests/*.py", "/examples/*.md", "/examples/*.py",
     "/examples/*.json", "/docs/*.md", "/docs/*.jpg", "/README.ru.md", "/CHANGELOG.md",
-    "/SECURITY.md", "/CONTRIBUTING.md", "/start-studio.cmd",
+    "/README.md", "/PYPI.md", "/SECURITY.md", "/CONTRIBUTING.md", "/start-studio.cmd",
 ]
 
 [tool.ruff]

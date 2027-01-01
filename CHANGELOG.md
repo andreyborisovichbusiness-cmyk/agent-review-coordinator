@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2
+
+- Keep the first ambiguous date visible in long lines, including across the 140-character excerpt boundary. Thanks to @rishikrrontala-bot (#12).
+- Cover piped input with a UTF-8 BOM, exact byte limits and invalid UTF-8 in the CLI regression tests. Thanks to @rajatkolhapure (#14).
+- Show direct blockers in plain-text CLI reports. Keep JSON, call counts and exit codes unchanged. Thanks to @Malekabokhatwa (#15).
+- Add a runnable offline example of a failed link check and a blocked editor, with instructions for replaying the trace in Studio. Thanks to @Beehtrix (#17).
+- Include runnable Crewplane and VanGong examples in the source distribution. The standalone ZIPs remain available with v0.2.1.
+- Add a package description, project links, supported Python classifiers and distribution checks for PyPI.
+
 ## 0.2.1
 
 - Show the first missing Markdown link destination even on long lines. Preserve the 140-character excerpt and five-line limits. Thanks to @4onv (#4).

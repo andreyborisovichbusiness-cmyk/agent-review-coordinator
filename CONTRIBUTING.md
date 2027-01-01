@@ -21,6 +21,12 @@ node --check src/agent_coordinator/static/activity.js
 python -m build
 ```
 
+When changing packaging or the project description, check both distributions
+with `python -m pip install "twine==7.0.0"` and
+`python -m twine check --strict dist/*` after a clean build. Keep the links
+in `PYPI.md` absolute so they work on the package index. CI checks the
+metadata on Linux with Python 3.14.
+
 The SDK integration tests use an in-process fake endpoint and a synthetic
 credential. No model access is required. Baseline tests use the standard
 library and skip the optional SDK checks if the extra is absent.
