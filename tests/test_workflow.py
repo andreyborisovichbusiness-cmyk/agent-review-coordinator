@@ -150,6 +150,27 @@ class PlanTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(out["stats"]["calls"], 2)
         self.assertNotIn("sensitive content", json.dumps(out))
 
+    async def test_direct_blocker_ordering_with_failed_and_blocked_branches(self):
+        async def worker(doc, question):
+            if doc.item in {"source", "links"}:
+                raise RuntimeError("failed branch")
+            return Report("OK", "source", "next", "limit")
+        steps = [
+            Step("source", "r", "1"),
+            Step("links", "r", "2"),
+            Step("edit", "r", "3", ("source",)),
+            Step("dates", "r", "4"),
+            Step("summary", "r", "5", ("edit", "dates", "links")),
+        ]
+        out = await run_workflow("doc", steps, handlers={"r": worker})
+        checks = {row["name"]: row for row in out["checks"]}
+        self.assertEqual(checks["edit"]["blocked_by"], ["source"])
+        self.assertEqual(checks["summary"]["blocked_by"], ["edit", "links"])
+        self.assertEqual(out["stats"]["calls"], 3)
+        for name in ("edit", "summary"):
+            events = [entry["event"] for entry in out["trace"] if entry["step"] == name]
+            self.assertIn("blocked", events)
+            self.assertNotIn("start", events)
     async def test_no_invocations_before_preflight(self):
         worker = AsyncMock()
         for steps in (
