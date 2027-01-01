@@ -163,6 +163,57 @@ Use **Open report** with review JSON from 0.2 (up to 8 MB), including CLI
 output from either provider. The file stays in the browser. A saved workflow
 contains only the plan and cannot be replayed as a run.
 
+## Empty-directory walkthrough
+
+You can run a complete check and replay from any empty directory using only
+the base package and Python 3.11 or newer. No repository files, optional
+extras or API keys are required.
+
+1. Install the base package in a virtual environment:
+
+   ```sh
+   python -m pip install agent-review-coordinator
+   ```
+
+2. Create a short UTF-8 Markdown file (`note.md`) containing one ambiguous
+   slash date:
+
+   ```sh
+   python -c 'from pathlib import Path; Path("note.md").write_text("# Release Note\n\nThe workshop is scheduled for 03/04/2027.\n", encoding="utf-8")'
+   ```
+
+3. Run the local `dates` check and save the JSON report:
+
+   ```sh
+   agent-coordinator review note.md --checks dates --json > report-v1.json
+   ```
+
+   `report-v1.json` records `status: "accepted"` and `verdict: "attention"`
+   with `"finding": "Ambiguous date"` and
+   `"evidence": "L3 · The workshop is scheduled for 03/04/2027."`. Saved
+   reports can contain text excerpts from the reviewed document, so keep them
+   private if the source is sensitive.
+
+4. Start Studio (`agent-coordinator studio --open`), choose **Open report**
+   and select `report-v1.json`. On the timeline, expect a single `dates` bar
+   spanning its recorded `start` and `finish` events in `trace` (microsecond
+   offsets from the batch origin; local rules finish quickly, so Studio draws
+   a minimum visible bar width).
+
+5. Replace the ambiguous date with an unambiguous ISO date and rerun the
+   review to a separate report file:
+
+   ```sh
+   python -c 'from pathlib import Path; Path("note.md").write_text("# Release Note\n\nThe workshop is scheduled for 2027-03-04.\n", encoding="utf-8")'
+   agent-coordinator review note.md --checks dates --json > report-v2.json
+   ```
+
+   In `report-v2.json`, the `dates` check still reports `status: "accepted"`,
+   but its verdict changes from `"attention"` to `"pass"`, with
+   `"finding": "No matches"` and `"evidence": "Lines checked — 3"`. Open
+   `report-v2.json` in Studio with **Open report** to compare the updated
+   verdict.
+
 ## Blocked workflow example
 
 `examples/blocked_review.py` runs three steps offline: `dates` passes, `links`
