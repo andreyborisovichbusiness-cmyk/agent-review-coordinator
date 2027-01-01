@@ -92,14 +92,13 @@ def local_reviewers(language: str = "en") -> dict[str, Reviewer]:
         for number, line in enumerate(lines, start=1):
             excerpt = line.strip()
             start = 0
-            if name == "dates":
-                hit = _DATE.search(line) is not None
-            elif name == "links":
-                link = _LINK.search(excerpt)
-                hit = link is not None
-                if link:
-                    # Shift only far enough to include the first placeholder's closing parenthesis.
-                    start = max(0, link.end() - _EXCERPT_LENGTH)
+            if name in ("dates", "links"):
+                pattern = _DATE if name == "dates" else _LINK
+                match = pattern.search(excerpt)
+                hit = match is not None
+                if match:
+                    # Shift only far enough to include the end of the first match.
+                    start = max(0, match.end() - _EXCERPT_LENGTH)
             else:
                 hit = bool(_MARK.search(line)) or any(
                     len(s.split()) > 30 for s in re.split(r"[.!?。]+", line)
