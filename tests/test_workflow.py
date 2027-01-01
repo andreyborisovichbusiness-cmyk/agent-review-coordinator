@@ -270,6 +270,25 @@ class PlanTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn((blocked_step, "start"), events)
 
 
+class CancelWaiterExampleTests(unittest.TestCase):
+    def test_example_cancels_one_waiter_and_keeps_the_other(self):
+        example = Path(__file__).resolve().parents[1] / "examples" / "cancel_waiter.py"
+        completed = subprocess.run(
+            [sys.executable, str(example)], capture_output=True, text=True, check=True
+        )
+        self.assertEqual(completed.stderr, "")
+        self.assertEqual(
+            json.loads(completed.stdout),
+            {
+                "requests": 2,
+                "calls": 1,
+                "shared": 1,
+                "cancelled_waiter": True,
+                "surviving_verdict": "pass",
+            },
+        )
+
+
 class BlockedExampleTests(unittest.TestCase):
     def test_example_emits_a_blocked_summary_without_calling_the_editor(self):
         example = Path(__file__).resolve().parents[1] / "examples" / "blocked_review.py"

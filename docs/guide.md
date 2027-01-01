@@ -214,6 +214,12 @@ extras or API keys are required.
    `report-v2.json` in Studio with **Open report** to compare the updated
    verdict.
 
+Cancelling one caller's future only stops that waiter: if another caller is
+waiting on the same shared review, the callback keeps running and the other
+caller still receives the report. Closing the coordinator (leaving its async
+context) is different — it cancels outstanding work for everyone. See
+`examples/cancel_waiter.py` for a runnable demonstration.
+
 ## Blocked workflow example
 
 `examples/blocked_review.py` runs three steps offline: `dates` passes, `links`
