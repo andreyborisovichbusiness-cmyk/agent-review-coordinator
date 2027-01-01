@@ -72,6 +72,40 @@ class CoreTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(Superseded):
             await self.desk.submit("guide", "hours")
 
+    async def test_forgotten_assignment_while_callers_await(self):
+        started, release = asyncio.Event(), asyncio.Event()
+        fresh = Report("Fresh", "Guide", "Check time", "Draft")
+        calls = 0
+
+        async def worker(doc, question):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                started.set()
+                await release.wait()
+                return OK
+            return fresh
+
+        async with Coordinator({"a": worker}, limit=2) as desk:
+            desk.assign("guide", 1, "a", "Page one")
+            first = desk.submit("guide", "hours")
+            second = desk.submit("guide", "hours")
+            try:
+                await asyncio.wait_for(started.wait(), timeout=5)
+                desk.forget("guide")
+                desk.assign("guide", 1, "a", "Page one")
+                self.assertEqual(
+                    await asyncio.wait_for(desk.submit("guide", "hours"), timeout=5), fresh
+                )
+            finally:
+                release.set()
+            results = await asyncio.gather(first, second, return_exceptions=True)
+            self.assertTrue(all(isinstance(result, Superseded) for result in results))
+            stats = desk.stats
+            self.assertEqual(
+                (stats.requests, stats.calls, stats.shared, stats.superseded), (3, 2, 1, 1)
+            )
+
     async def test_queued_obsolete_request_never_starts(self):
         started, release = asyncio.Event(), asyncio.Event()
 
