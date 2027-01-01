@@ -3,6 +3,7 @@ import http.client
 import io
 import json
 import os
+import sys
 import tempfile
 import threading
 import unittest
@@ -79,6 +80,34 @@ class CommandTests(unittest.TestCase):
         result = invoke("review", str(self.file), "--plan", str(plan), "--json")
         self.assertEqual(json.loads(result[1])["checks"][0]["name"], "check")
         self.assertEqual(json.loads(invoke("demo")[1])["current"], "10:00")
+
+    def test_stdin_utf8_bom_and_byte_limits(self):
+        args = ("review", "-", "--checks", "links", "--json", "--fail-on-attention")
+
+        def run_stdin(payload: bytes):
+            wrapper = io.TextIOWrapper(io.BytesIO(payload), encoding="utf-8")
+            with patch.object(sys, "stdin", wrapper):
+                return invoke(*args)
+
+        status, out, err = run_stdin(b"\xef\xbb\xbf[link](#)")
+        self.assertEqual(status, 1)
+        self.assertEqual(err, "")
+        report = json.loads(out)
+        evidence = report["checks"][0]["report"]["evidence"]
+        self.assertIn("[link](#)", evidence)
+        self.assertNotIn("\ufeff", evidence)
+
+        status, out, err = run_stdin(b"a" * 64_000)
+        self.assertEqual(status, 0)
+        self.assertEqual(err, "")
+        self.assertEqual(json.loads(out)["provider"], "local")
+
+        for payload in (b"a" * 64_001, b"\xff"):
+            with self.subTest(size=len(payload), sample=payload[:4]):
+                status, out, err = run_stdin(payload)
+                self.assertEqual(status, 2)
+                self.assertEqual(out, "")
+                self.assertTrue(err.strip())
 
 
 class RejectedPostTests(unittest.TestCase):
