@@ -55,8 +55,9 @@ task for other providers. Editing a question does not change a local rule.
 Evidence includes up to five matching lines per reviewer. Each excerpt shows
 at most 140 source characters, plus ellipses for omitted text. The dates and
 links checks shift the excerpt just enough to show the first ambiguous date
-or the end of the first placeholder. The clarity check shows the start of the
-trimmed line, so a match can fall outside the excerpt. Use the line number
+or the end of the first placeholder. The clarity check shifts the excerpt just enough to show the
+first editorial marker in full; a long sentence without a marker keeps the
+start of the trimmed line. Use the line number
 to inspect the original text.
 
 ## Python API
