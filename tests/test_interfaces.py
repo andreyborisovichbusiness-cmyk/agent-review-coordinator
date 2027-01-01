@@ -152,6 +152,40 @@ class CommandTests(unittest.TestCase):
                 self.assertEqual(out, "")
                 self.assertTrue(err.strip())
 
+    def test_checks_validation_errors_and_whitespace_trimming(self):
+        cases = [
+            ("date\x1b[31m,links", "unknown", "dates, links, clarity"),
+            ("dates,,links", "empty", "dates, links, clarity"),
+            ("", "empty", "dates, links, clarity"),
+            ("dates,dates", "only once", "dates, links, clarity"),
+        ]
+        for raw, expected_kind, expected_valid in cases:
+            for extra in ((), ("--json",)):
+                with self.subTest(raw=raw, extra=extra):
+                    with patch("agent_coordinator.cli.review_document") as review_mock:
+                        status, out, err = invoke("review", str(self.file), "--checks", raw, *extra)
+                    review_mock.assert_not_called()
+                    self.assertEqual(status, 2)
+                    self.assertEqual(out, "")
+                    self.assertIn(expected_kind, err.lower())
+                    self.assertIn(expected_valid, err)
+                    self.assertNotIn("date\x1b", err)
+
+        status, out, err = invoke("review", str(self.file), "--checks", " dates , links ", "--json")
+        self.assertEqual((status, err), (0, ""))
+        self.assertEqual(
+            [c["reviewer"] for c in json.loads(out)["checks"]],
+            ["dates", "links"],
+        )
+
+        # Provider consent checks still fire before --checks validation fails or calls providers.
+        status, out, err = invoke(
+            "review", str(self.file), "--provider", "openai", "--checks", "typo"
+        )
+        self.assertEqual(status, 2)
+        self.assertEqual(out, "")
+        self.assertIn("--allow-remote", err)
+
 
 class RejectedPostTests(unittest.TestCase):
     def handler(self, length):
