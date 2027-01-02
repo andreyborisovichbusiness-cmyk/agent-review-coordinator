@@ -85,6 +85,41 @@ class DocumentTests(unittest.IsolatedAsyncioTestCase):
         expected = [f"L{number} · …{first[-140:]}…" for number in range(1, 6)]
         self.assertEqual(evidence, [*expected, "+2"])
 
+    async def test_ambiguous_slash_dates_at_line_boundaries(self):
+        for line in (
+            "1/12/27 opens the exhibit",
+            "Booking closes 12/1/2027",
+            "Opens on 1/12/27",
+            "04/05/2027",
+            "04/05/27",
+            "1/1/2027",
+            "12/12/27",
+        ):
+            with self.subTest(line=line):
+                result = await review_document(f"Intro\n{line}\nEnd", checks=["dates"])
+                report = result["checks"][0]["report"]
+                self.assertEqual(report["verdict"], "attention")
+                self.assertEqual(report["evidence"], f"L2 · {line}")
+
+    async def test_nonambiguous_and_out_of_range_dates_are_not_flagged(self):
+        for date in (
+            "13/05/27",
+            "05/13/2027",
+            "00/05/27",
+            "05/00/2027",
+            "04/05/7",
+            "04/05/202",
+            "2027-05-04",
+            "104/05/27",
+            "04/05/20270",
+            "12/04/05/2027",
+            "04/05/2027/01",
+        ):
+            with self.subTest(date=date):
+                result = await review_document(f"Recorded {date}", checks=["dates"])
+                report = result["checks"][0]["report"]
+                self.assertEqual(report["verdict"], "pass")
+
     async def test_link_evidence_shows_late_placeholder_and_short_unicode_link(self):
         line = "x" * 160 + " [Map](#)"
         doc = f"All clear\n{line}\n[Карта]()"
