@@ -66,6 +66,8 @@ jobs:
       - run: node --check src/agent_coordinator/static/activity.js
       - run: node --check docs/site.js
       - run: node --check docs/lab/lab.js
+      - run: node --check docs/lab/workflow.js
+      - run: node --check docs/results/results.js
       - run: node --test tests/test_lab.cjs
       - run: ruff check src tests examples action
       - run: ruff format --check src tests examples action

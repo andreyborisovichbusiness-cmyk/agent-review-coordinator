@@ -61,7 +61,7 @@ the start of the trimmed line. Use the line number to inspect the original text.
 
 ### Try the local links check
 
-From the repository root, use the separate synthetic fixture:
+Run this command from the repository root using the synthetic example.
 
 ```sh
 agent-coordinator review examples/local-link-check.md --checks links --json
@@ -70,15 +70,35 @@ agent-coordinator review examples/local-link-check.md --checks links --json
 In the JSON, find the row in `checks` with `reviewer: "links"`. It has
 `status: "accepted"` (the check completed) and `report.verdict: "attention"`.
 The `report.finding` is `Missing link destination`, and `report.evidence`
-lists lines L3 and L4: an empty destination and a bare `#` placeholder,
-respectively. L5 has a relative destination (`not-created.md`) and is
+shows the empty destination on L3 and a bare `#` placeholder on L4.
+L5 has a relative destination (`not-created.md`) and is
 not flagged, even though that file does not exist beside the fixture.
 
 The check only matches simple inline Markdown placeholder syntax. No
 destination is fetched, and no file existence, fragment validity or page
 availability is checked. A passing report is not proof that links work.
-The command exits with code 0 when the check completes; adding
+The command exits with code 0 when the check completes. Adding
 `--fail-on-attention` makes this example exit with code 1.
+
+### Compare overlapping and sequential requests
+
+Run `python examples/request_overlap.py` from the repository root after
+installing the package. Two callers join one unfinished review. The JSON
+shows two requests, one call and one shared request under `overlapping`.
+After the result arrives, a third identical request starts a new call.
+The `sequential` counts are cumulative across both phases. They show three
+requests, two calls and one shared request.
+
+### Replay the editor decision
+
+In Studio, open **Replay Lab** and select **Three checks**. First spell
+out the date. The editor still needs the missing link report. Restore the
+link check to let the editor run. An ambiguous date yields a valid report
+that the editor can use. The simulated timeout yields no report.
+
+Run `python examples/replay_lab.py` to reproduce all four combinations
+with local Python callbacks. The interface illustrates the order of events.
+It does not measure reviewer latency.
 
 ## Python API
 

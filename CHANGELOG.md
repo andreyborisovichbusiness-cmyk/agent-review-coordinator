@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- Open **Three checks** in Replay Lab to see how a missing link report blocks the editor. Restore the check or clarify the date, then step through the result offline. Four saved outcomes are checked against the Python workflow.
+- Try the [local link example](docs/guide.md#try-the-local-links-check) to see which Markdown placeholders trigger a finding and what happens to a missing relative file. Thanks to @Murtuza-Chawala (#56).
+- Run [the overlap example](examples/request_overlap.py) to compare two simultaneous requests with a later request. Two tests cover the cumulative counts and CLI output. Thanks to @Aaryanvyas (#57).
+
 ## 0.3.1
 
 - When a long sentence follows several short ones, the clarity excerpt now shows the beginning of the first flagged sentence. The verdict, line number and 30-word threshold stay the same. An explicit editing marker still takes priority. Thanks to @judelahage (#53).

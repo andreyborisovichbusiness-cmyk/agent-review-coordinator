@@ -1,6 +1,6 @@
 """Compare overlapping (shared) and sequential calls in the coordinator.
 
-Run with Python after installing this package:
+Run with Python after installing this package.
 
     python examples/request_overlap.py
 """
@@ -21,7 +21,7 @@ async def compare_overlap() -> dict[str, Any]:
             started.set()
             await release.wait()
         return Report(
-            "Guide has no broken links.",
+            "The sample needs no edits.",
             "No placeholder links found in the synthetic document.",
             "No edit needed.",
             "Offline synthetic example only.",
