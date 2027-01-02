@@ -36,6 +36,7 @@ QUESTIONS = {
 _DATE = re.compile(r"(?<![\d/])(?:0?[1-9]|1[0-2])/(?:0?[1-9]|1[0-2])/(?:\d{4}|\d{2})(?![\d/])")
 _LINK = re.compile(r"\]\([ \t]{0,80}(?:#|TODO|TBD|https?://)?[ \t]{0,80}\)", re.I)
 _MARK = re.compile(r"\b(?:TODO|TBD|FIXME|XXX|УТОЧНИТЬ|ДОПИСАТЬ)\b", re.I)
+_SENTENCE = re.compile(r"[^.!?。]+")
 
 
 def validate(text: str, checks: Sequence[str] | None, language: str) -> list[str]:
@@ -93,15 +94,25 @@ def local_reviewers(language: str = "en") -> dict[str, Reviewer]:
         for number, line in enumerate(lines, start=1):
             excerpt = line.strip()
             match = pattern.search(excerpt)
-            if match or (
-                name == "clarity" and any(len(s.split()) > 30 for s in re.split(r"[.!?。]+", line))
-            ):
-                # Keep the first match in view, or the start of a long sentence.
-                start = max(0, match.end() - _EXCERPT_LENGTH) if match else 0
-                end = start + _EXCERPT_LENGTH
-                before = "…" if start else ""
-                after = "…" if len(excerpt) > end else ""
-                matches.append(f"L{number} · {before}{excerpt[start:end]}{after}")
+            if match:
+                # Keep the first marker, date or link match in view.
+                start = max(0, match.end() - _EXCERPT_LENGTH)
+            elif name == "clarity":
+                sentence = next(
+                    (s for s in _SENTENCE.finditer(excerpt) if len(s.group().split()) > 30),
+                    None,
+                )
+                if sentence is None:
+                    continue
+                # Use the same sentence boundaries and threshold, keeping the first word.
+                text = sentence.group()
+                start = sentence.start() + len(text) - len(text.lstrip())
+            else:
+                continue
+            end = start + _EXCERPT_LENGTH
+            before = "…" if start else ""
+            after = "…" if len(excerpt) > end else ""
+            matches.append(f"L{number} · {before}{excerpt[start:end]}{after}")
         if matches:
             evidence = "\n".join(matches[:5])
             if len(matches) > 5:
