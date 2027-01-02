@@ -51,12 +51,23 @@ jobs:
       - run: python -c "from agent_coordinator.agents_sdk import agents_reviewers"
       - name: Review Markdown links in the proposed README
         run: agent-coordinator review README.md --checks links --fail-on-attention
+      - name: Check public documentation with the released package
+        uses: ./
+        with:
+          files: |
+            README.md
+            README.ru.md
+            CONTRIBUTING.md
+            SECURITY.md
+            CHANGELOG.md
+            docs/guide.md
+            examples/frameworks.md
       - run: node --check src/agent_coordinator/static/app.js
       - run: node --check src/agent_coordinator/static/activity.js
       - run: node --check docs/site.js
       - run: node --check docs/lab/lab.js
       - run: node --test tests/test_lab.cjs
-      - run: ruff check src tests examples
-      - run: ruff format --check src tests examples
+      - run: ruff check src tests examples action
+      - run: ruff format --check src tests examples action
       - run: mypy src
       - run: python -m unittest discover -s tests -v

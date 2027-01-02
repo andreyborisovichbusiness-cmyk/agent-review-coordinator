@@ -1,0 +1,21 @@
+name: Agent Coordinator Markdown review
+description: Check Markdown files for placeholder destinations using the published local reviewer
+inputs:
+  files:
+    description: Relative Markdown paths, one per line
+    required: false
+    default: README.md
+runs:
+  using: composite
+  steps:
+    - name: Check Markdown destinations
+      shell: bash
+      env:
+        REVIEW_PATHS: ${{ inputs.files }}
+      run: |
+        set -euo pipefail
+        env_dir="$(mktemp -d "$RUNNER_TEMP/markdown-review.XXXXXXXX")"
+        python -I -m venv "$env_dir"
+        "$env_dir/bin/python" -I -m pip --isolated install --disable-pip-version-check \
+          --only-binary=:all: --no-deps --require-hashes -r "$GITHUB_ACTION_PATH/action/requirements.txt"
+        "$env_dir/bin/python" -I "$GITHUB_ACTION_PATH/action/check.py"
