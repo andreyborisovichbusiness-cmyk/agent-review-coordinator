@@ -33,4 +33,22 @@ function museumRun({ readers, newHour, delay, editAt }, at = Infinity) {
   };
 }
 
-if (typeof module !== "undefined") module.exports = museumRun;
+// Final states match examples/replay_lab.py. The steps illustrate independent completions.
+function editorRun({ timeout, corrected }, at = Infinity) {
+  const end = timeout ? 3 : 4;
+  const step = Math.max(0, Math.min(end, at));
+  const dates = step < 1 ? "running" : corrected ? "pass" : "attention";
+  const clarity = step < 2 ? "running" : "pass";
+  const links = step < 3 ? "running" : timeout ? "timeout" : "pass";
+  const editor = step < 3 ? "waiting" : timeout ? "blocked" : step < 4 ? "running" : dates;
+  return {
+    step, end, dates, links, clarity, editor,
+    blockedBy: editor === "blocked" ? ["links"] : [],
+    calls: step >= 3 && !timeout ? 4 : 3
+  };
+}
+
+if (typeof module !== "undefined") {
+  module.exports = museumRun;
+  module.exports.editorRun = editorRun;
+}

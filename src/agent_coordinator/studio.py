@@ -25,6 +25,8 @@ LAB_ASSETS = {
     "/lab/lab.css": ("lab.css", "text/css"),
     "/lab/lab.js": ("lab.js", "text/javascript"),
     "/lab/engine.js": ("engine.js", "text/javascript"),
+    "/lab/workflow.js": ("workflow.js", "text/javascript"),
+    "/lab/outcomes.json": ("outcomes.json", "application/json"),
 }
 
 

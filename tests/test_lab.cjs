@@ -5,6 +5,37 @@ const test = require("node:test");
 const run = require("../docs/lab/engine.js");
 const defaults = { readers: 2, newHour: "10:00", delay: 2, editAt: 2000 };
 
+test("the four editor decisions match the Python package", () => {
+  const cases = require("../docs/lab/outcomes.json");
+  assert.equal(new Set(cases.map(c => [c.timeout, c.corrected].join())).size, 4);
+  for (const example of cases) {
+    const state = run.editorRun(example);
+    assert.equal(state.calls, example.calls);
+    for (const check of example.checks) {
+      assert.equal(state[check.name], check.status === "accepted" ? check.verdict : check.status);
+      if (check.name === "editor") assert.deepEqual(state.blockedBy, check.blocked_by);
+    }
+  }
+});
+
+test("the editor waits for every report and rewinding hides a future failure", () => {
+  for (const timeout of [true, false]) {
+    const opts = { timeout, corrected: false };
+    const before = run.editorRun(opts, 2);
+    assert.equal(before.editor, "waiting");
+    assert.equal(before.dates, "attention");
+    assert.equal(before.clarity, "pass");
+    assert.equal(before.links, "running");
+    assert.deepEqual(before.blockedBy, []);
+    assert.equal(before.calls, 3);
+    const after = run.editorRun(opts, 3);
+    assert.equal(after.editor, timeout ? "blocked" : "running");
+    assert.equal(after.calls, timeout ? 3 : 4);
+    assert.deepEqual(run.editorRun(opts, -1), run.editorRun(opts, 0));
+    assert.deepEqual(run.editorRun(opts, 50), run.editorRun(opts));
+  }
+});
+
 test("the default race matches the offline museum example", () => {
   const end = run(defaults);
   assert.deepEqual(end.history.map(e => e.time), [0, 2000, 4000, 6500]);

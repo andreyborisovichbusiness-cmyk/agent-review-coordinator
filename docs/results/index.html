@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Results · Agent Coordinator 0.3.1</title>
+  <meta name="description" content="How overlapping requests affect reviewer calls. Reproduce the results, inspect independent package checks and try a dependency failure in the browser.">
+  <meta name="theme-color" content="#f6f7f1">
+  <link rel="icon" href="../media/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../lab/lab.css">
+  <link rel="stylesheet" href="results.css">
+  <script defer src="results.js"></script>
+</head>
+<body>
+  <header><nav class="wrap">
+    <a class="brand" id="home" href="../"><img src="../media/mark.svg" width="32" height="32" alt="">Agent Coordinator</a>
+    <a id="back" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator">GitHub ↗</a>
+    <a id="language" href="?lang=ru" hreflang="ru" lang="ru" aria-label="На русском">RU</a>
+  </nav></header>
+  <main class="wrap">
+    <div class="overline"><a href="https://pypi.org/project/agent-review-coordinator/0.3.1/">PyPI · 0.3.1</a> &nbsp; / &nbsp; <time datetime="2027-01-02" data-ru="2 января 2027">2 January 2027</time></div>
+    <h1 data-ru="Когда можно сократить число вызовов?">When can one review serve four requests?</h1>
+    <p class="lead" data-ru="Agent Coordinator объединяет одинаковые запросы, пока исполнитель занят. После завершения проверки новый запрос запускает её заново.">Agent Coordinator shares identical requests while a reviewer is working. Once the review finishes, the same request starts a new call.</p>
+    <section class="study" aria-labelledby="studyTitle">
+      <div>
+        <h2 id="studyTitle" data-ru="Четыре одновременные копии">Four simultaneous copies</h2>
+        <p class="big">1 200 <span>→</span> 300</p>
+        <p data-ru="На 900 вызовов меньше. Все отчёты совпали с результатами прямого запуска. При последовательной подаче экономия составила 0%.">900 fewer reviewer calls. Every report matched the direct run. Waiting for each wave to finish reduced the saving to 0%.</p>
+      </div>
+      <table>
+        <caption data-ru="Без координатора — 1 200 вызовов в каждом случае">Direct baseline · 1,200 calls in each case</caption>
+        <thead><tr><th scope="col" data-ru="Запросы">Requests</th><th scope="col" data-ru="Вызовы">Calls</th><th scope="col" data-ru="Снижение">Reduction</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-ru="Разные запросы">Distinct requests</th><td><div class="rail" aria-hidden="true"><i style="width:100%"></i></div>1200</td><td>0%</td></tr>
+          <tr><th scope="row" data-ru="По два одновременно">Two copies together</th><td><div class="rail" aria-hidden="true"><i style="width:50%"></i></div>600</td><td>50%</td></tr>
+          <tr><th scope="row" data-ru="По четыре одновременно">Four copies together</th><td><div class="rail" aria-hidden="true"><i style="width:25%"></i></div>300</td><td>75%</td></tr>
+          <tr><th scope="row" data-ru="Четыре волны по очереди">Four separate waves</th><td><div class="rail" aria-hidden="true"><i style="width:100%"></i></div>1200</td><td>0%</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <p class="note" data-ru="Замеры сопровождающего. В каждом случае 100 раундов по 12 запросов, до двух одновременных исполнителей. Локальные функции на синтетических текстах. Токены, время ответа и расходы на API не измерялись.">Maintainer benchmark. Each scenario used 100 rounds of 12 requests and a concurrency limit of two reviewers. Local functions processed synthetic text. We did not measure tokens, latency or API costs.</p>
+    <div class="jump">
+      <a class="primary" id="playFlow" href="../lab/?scene=workflow" data-ru="Запустить три проверки →">Try three parallel checks →</a>
+      <a id="playRace" href="../lab/" data-ru="Сравнить поздние ответы">Compare late replies</a>
+      <a href="measurements.json" data-ru="Данные · JSON">Raw counts · JSON</a>
+    </div>
+    <section class="section" id="evidence">
+      <h2 data-ru="Что проверили участники">What contributors verified</h2>
+      <p data-ru="Два автора изменений самостоятельно проверили опубликованную версию 0.3.0. Регулярного использования в другом проекте пока не подтверждено.">Two contributors tested the published 0.3.0 package independently. We have yet to verify recurring use in another project.</p>
+      <div class="columns">
+        <article>
+          <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/pull/53#issuecomment-8302370475" data-ru="№ 53 · Сравнение версий ↗">#53 · Before and after ↗</a>
+          <h3 data-ru="Где начинается длинная фраза?">Where did the long sentence start?</h3>
+          <p data-ru="В старом фрагменте пропадало начало проблемного предложения. Автор исправления сравнил 0.3.0 и патч на одной строке. В версии 0.3.1 начало фразы видно, вывод проверки остался прежним.">The evidence excerpt hid the beginning of a flagged sentence. The contributor compared 0.3.0 and the patch on the same input. The fix shipped in 0.3.1 and restored the excerpt without changing the verdict.</p>
+        </article>
+        <article>
+          <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/pull/55" data-ru="№ 55 · Чистая установка ↗">#55 · Clean install ↗</a>
+          <h3 data-ru="Три замечания на русском">Three findings in Russian</h3>
+          <p data-ru="Другой участник установил 0.3.0 из PyPI в чистую среду. Он подтвердил три замечания и ссылки на нужные строки для даты, пустой ссылки и пометки редактора.">A second contributor installed 0.3.0 from PyPI in a fresh environment. The date, link and clarity checks returned the expected Russian findings with evidence from lines 1, 2 and 3.</p>
+        </article>
+      </div>
+    </section>
+    <section class="section" id="maintenance">
+      <h2 data-ru="Сопровождение проекта">Maintaining the project</h2>
+      <p data-ru="На 2 января 2027 года принято 23 изменения от 14 аккаунтов. Сопровождающий Андрей Борисович использует Codex для изучения изменений, подготовки тестов и проверки релизов.">As of 2 January 2027, the project had merged 23 pull requests from 14 contributor accounts. Maintainer Andrey Borisovich uses Codex to review changes, develop regression tests and check releases.</p>
+      <ul>
+        <li><a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/pulls?q=is%3Apr+is%3Amerged" data-ru="Принятые изменения ↗">Merged contributions ↗</a></li>
+        <li><a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/actions/runs/53271757938" data-ru="11 успешных проверок · Windows и Linux · Python 3.11–3.15 ↗">11 passing jobs · Windows and Linux · Python 3.11–3.15 ↗</a></li>
+        <li><a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/actions/runs/53271757938/job/164973781992#step:7:1" data-ru="Собственная проверка семи документов в CI на 0.3.1 ↗">Our CI checked seven documents with 0.3.1 ↗</a></li>
+        <li><a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/tree/main/docs/measurements/0.3.0#public-documentation-snapshots" data-ru="Предыдущий замер на открытых снимках документации · 520 из 522 файлов ↗">Earlier maintainer run on documentation snapshots · 520 of 522 files checked ↗</a></li>
+      </ul>
+      <p data-ru="Демо и замеры работают локально. При желании можно подключить OpenAI Agents SDK или Responses API. В тестах интеграций ответы имитируются.">The lab and benchmarks run locally. Optional adapters support the OpenAI Agents SDK and Responses API. Integration tests use simulated responses.</p>
+      <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/docs/guide.md#openai-agents-sdk" data-ru="Интеграция с OpenAI Agents SDK ↗">OpenAI Agents SDK integration ↗</a>
+    </section>
+    <section class="section" id="reproduce">
+      <h2 data-ru="Повторите замер">Reproduce the benchmark</h2>
+      <p data-ru="В чистом виртуальном окружении Python 3.11 или новее выполните две команды. Ключ API не требуется. На Windows мы получили одинаковые счётчики в Python 3.11.18, 3.14.7 и 3.15.3.">Run these commands in a fresh Python 3.11+ virtual environment. No API key is needed. We obtained identical counts on Windows with Python 3.11.18, 3.14.7 and 3.15.3.</p>
+      <pre tabindex="0"><code>python -m pip install agent-review-coordinator==0.3.1
+python -I -m agent_coordinator benchmark --rounds 100 --json</code></pre>
+      <p data-ru="Для проверки сценария с редактором выполните команду ниже из корня репозитория. Сравните результат с четырьмя сохранёнными исходами.">To verify the editor demo, run the command below from the repository root and compare the four outcomes with the saved file.</p>
+      <pre tabindex="0"><code>python -I examples/replay_lab.py</code></pre>
+      <div class="jump"><a href="../lab/outcomes.json" data-ru="Проверки редактора · JSON">Editor outcomes · JSON</a>
+      <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/ac3788f695b8ad32f8b12bb11629115f33a84870/src/agent_coordinator/benchmark.py" data-ru="Код замера ↗">Benchmark source ↗</a></div>
+    </section>
+    <footer>
+      <a class="primary" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/issues/54" data-ru="Попробовать в своём проекте ↗">Try it in your project ↗</a>
+      <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/tag/v0.3.1" data-ru="Выпуск 0.3.1 ↗">Release 0.3.1 ↗</a>
+    </footer>
+  </main>
+</body>
+</html>

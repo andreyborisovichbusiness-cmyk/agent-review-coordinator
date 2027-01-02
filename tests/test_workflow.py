@@ -12,6 +12,14 @@ from agent_coordinator.reviews import MAX_BYTES
 
 
 class DocumentTests(unittest.IsolatedAsyncioTestCase):
+    def test_lab_outcomes_match_the_package(self):
+        root = Path(__file__).resolve().parents[1]
+        saved = (root / "docs/lab/outcomes.json").read_text(encoding="utf-8")
+        actual = subprocess.check_output(
+            [sys.executable, str(root / "examples/replay_lab.py")], timeout=30
+        )
+        self.assertEqual(json.loads(actual), json.loads(saved))
+
     async def test_three_local_checks(self):
         result = await review_document("04/05/27\n[reference](#)\nTODO")
         self.assertEqual([c["report"]["verdict"] for c in result["checks"]], ["attention"] * 3)

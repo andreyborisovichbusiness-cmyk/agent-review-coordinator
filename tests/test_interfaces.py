@@ -343,6 +343,9 @@ class StudioTests(unittest.TestCase):
             ("/lab/lab.css", "text/css", b".transport"),
             ("/lab/engine.js", "text/javascript", b"museumRun"),
             ("/lab/lab.js", "text/javascript", b"museumRun"),
+            ("/lab/?scene=workflow", "text/html", b'id="restoreLinks"'),
+            ("/lab/workflow.js", "text/javascript", b"editorRun"),
+            ("/lab/outcomes.json", "application/json", b'"blocked_by"'),
         ]:
             with self.subTest(path=path):
                 status, content, headers = self.request(path)

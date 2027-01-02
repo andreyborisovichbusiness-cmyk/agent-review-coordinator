@@ -1,0 +1,134 @@
+[
+  {
+    "timeout": true,
+    "corrected": false,
+    "document": "The museum opens on 03/04/2027 at 10:00. [Visit](./visit.md)",
+    "calls": 3,
+    "checks": [
+      {
+        "name": "dates",
+        "status": "accepted",
+        "verdict": "attention",
+        "blocked_by": []
+      },
+      {
+        "name": "links",
+        "status": "timeout",
+        "verdict": null,
+        "blocked_by": []
+      },
+      {
+        "name": "clarity",
+        "status": "accepted",
+        "verdict": "pass",
+        "blocked_by": []
+      },
+      {
+        "name": "editor",
+        "status": "blocked",
+        "verdict": null,
+        "blocked_by": [
+          "links"
+        ]
+      }
+    ]
+  },
+  {
+    "timeout": true,
+    "corrected": true,
+    "document": "The museum opens on 3 April 2027 at 10:00. [Visit](./visit.md)",
+    "calls": 3,
+    "checks": [
+      {
+        "name": "dates",
+        "status": "accepted",
+        "verdict": "pass",
+        "blocked_by": []
+      },
+      {
+        "name": "links",
+        "status": "timeout",
+        "verdict": null,
+        "blocked_by": []
+      },
+      {
+        "name": "clarity",
+        "status": "accepted",
+        "verdict": "pass",
+        "blocked_by": []
+      },
+      {
+        "name": "editor",
+        "status": "blocked",
+        "verdict": null,
+        "blocked_by": [
+          "links"
+        ]
+      }
+    ]
+  },
+  {
+    "timeout": false,
+    "corrected": false,
+    "document": "The museum opens on 03/04/2027 at 10:00. [Visit](./visit.md)",
+    "calls": 4,
+    "checks": [
+      {
+        "name": "dates",
+        "status": "accepted",
+        "verdict": "attention",
+        "blocked_by": []
+      },
+      {
+        "name": "links",
+        "status": "accepted",
+        "verdict": "pass",
+        "blocked_by": []
+      },
+      {
+        "name": "clarity",
+        "status": "accepted",
+        "verdict": "pass",
+        "blocked_by": []
+      },
+      {
+        "name": "editor",
+        "status": "accepted",
+        "verdict": "attention",
+        "blocked_by": []
+      }
+    ]
+  },
+  {
+    "timeout": false,
+    "corrected": true,
+    "document": "The museum opens on 3 April 2027 at 10:00. [Visit](./visit.md)",
+    "calls": 4,
+    "checks": [
+      {
+        "name": "dates",
+        "status": "accepted",
+        "verdict": "pass",
+        "blocked_by": []
+      },
+      {
+        "name": "links",
+        "status": "accepted",
+        "verdict": "pass",
+        "blocked_by": []
+      },
+      {
+        "name": "clarity",
+        "status": "accepted",
+        "verdict": "pass",
+        "blocked_by": []
+      },
+      {
+        "name": "editor",
+        "status": "accepted",
+        "verdict": "pass",
+        "blocked_by": []
+      }
+    ]
+  }
+]

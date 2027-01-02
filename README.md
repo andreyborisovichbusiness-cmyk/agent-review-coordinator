@@ -12,6 +12,8 @@ local rules, your own Python callbacks or the optional OpenAI adapters.
 
 [Try Replay Lab in your browser](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/lab/) · [Project site](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/) · [Watch the 40-second demo](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/#demo) · [Guide](docs/guide.md) · [OpenAI Agents SDK](docs/guide.md#openai-agents-sdk) · [Русский](README.ru.md)
 
+[Why did the editor stop?](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/lab/?scene=workflow) · [0.3.1 results and reproducible measurements](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/results/)
+
 ## Try it in a minute
 
 Use Python 3.11 or newer in a virtual environment. Install from [PyPI](https://pypi.org/project/agent-review-coordinator/)

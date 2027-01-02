@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f1">
-  <meta name="description" content="Replay a race between two document revisions. Change the reply order and compare how many calls each approach makes. Runs in your browser.">
+  <meta name="description" content="Replay three parallel checks, repair a failed dependency or change the order of two replies. Compare the results locally.">
   <title>Replay Lab · Agent Coordinator</title>
   <link rel="stylesheet" href="lab.css">
   <script defer src="engine.js"></script>
   <script defer src="lab.js"></script>
+  <script defer src="workflow.js"></script>
 </head>
 <body>
   <header><nav class="wrap">
@@ -22,10 +23,17 @@
     <a id="language" href="?lang=ru" hreflang="ru" lang="ru" aria-label="На русском">RU</a>
   </nav></header>
   <main class="wrap">
-    <div class="overline" data-ru="Интерактивная модель">Replay lab</div>
+    <div class="labMenu">
+      <div class="modes" role="group" aria-label="Replay Lab">
+        <button id="raceMode" aria-pressed="true" aria-controls="race" data-ru="Поздний ответ">Late reply</button>
+        <button id="flowMode" aria-pressed="false" aria-controls="flow" data-ru="Три проверки">Three checks</button>
+      </div>
+      <a id="labResults" href="../results/" data-ru="Результаты ↗">Results ↗</a>
+    </div>
+    <noscript>Enable JavaScript to run the simulation. Для работы модели включите JavaScript.</noscript>
+    <div id="race">
     <h1 data-ru="Что, если старый ответ придёт последним?">What if the old reply arrives last?</h1>
     <p class="lead" data-ru="Музей меняет время открытия во время проверки. Запустите модель, поменяйте задержку и сравните ответы.">The museum changes its hours during a review. Replay the race, adjust the delay and compare the answers.</p>
-    <noscript>Enable JavaScript to run the simulation. Для работы модели включите JavaScript.</noscript>
     <div class="stage">
       <section class="board" aria-labelledby="museum">
         <div class="scene">
@@ -105,6 +113,52 @@
       <ol id="events"></ol>
     </section>
     <footer data-ru="Локальная модель без запросов к API. Длительности заданы для наглядности. Считаем вызовы исполнителей, без оценки токенов или денег.">Local simulation with no API calls. Timings are illustrative. Counts refer to reviewer calls and do not estimate tokens or costs.</footer>
+    </div>
+    <div id="flow" hidden>
+      <h1 data-ru="Почему редактор ждёт?">What’s holding up the editor?</h1>
+      <p class="lead" data-ru="Три проверки идут параллельно. Попробуйте исправить дату или восстановить проверку ссылок. Что позволит редактору начать работу?">Three checks run in parallel. Try clarifying the date or restoring the link check. Which one lets the editor start?</p>
+      <section class="paper" aria-labelledby="notice">
+        <div>
+          <h2 id="notice" data-ru="Объявление музея">Museum notice</h2>
+          <p><span data-ru="Музей откроется">The museum opens on</span> <mark id="dateText">03/04/2027</mark> <span data-ru="в 10:00.">at 10:00.</span> <code data-ru="[План визита](./visit.md)">[Visit](./visit.md)</code></p>
+        </div>
+        <div class="choices">
+          <label><input id="clearDate" type="checkbox"><span data-ru="Указать 3 апреля словами">Spell out 3 April</span></label>
+          <label><input id="restoreLinks" type="checkbox"><span data-ru="Восстановить проверку ссылок">Restore the link check</span></label>
+        </div>
+      </section>
+      <section class="workflow" aria-label="Agent Coordinator">
+        <div class="flowHead">
+          <h2 data-ru="Параллельная проверка">Parallel review</h2>
+          <span id="flowCalls"></span>
+        </div>
+        <div class="agents">
+          <div class="agent" id="dates"><h3><span aria-hidden="true">01</span><span data-ru="Даты">Dates</span></h3><strong></strong><p></p></div>
+          <div class="agent" id="links"><h3><span aria-hidden="true">02</span><span data-ru="Ссылки">Links</span></h3><strong></strong><p></p></div>
+          <div class="agent" id="clarity"><h3><span aria-hidden="true">03</span><span data-ru="Ясность">Clarity</span></h3><strong></strong><p></p></div>
+        </div>
+        <svg class="wires" viewBox="0 0 600 48" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path id="datesWire" d="M96 0V12Q96 24 108 24H284Q300 24 300 40V48"/>
+          <path id="clarityWire" d="M504 0V12Q504 24 492 24H316Q300 24 300 40V48"/>
+          <path id="linksWire" d="M300 0V48"/>
+        </svg>
+        <div class="agent" id="editor" role="status" aria-atomic="true">
+          <h3><span aria-hidden="true">04</span><span data-ru="Редактор">Editor</span></h3><strong></strong><p></p>
+        </div>
+        <div class="transport flowControls">
+          <button class="play" id="flowPlay" type="button"></button>
+          <button id="prevStep" type="button" data-ru="← Назад">← Back</button>
+          <span id="stepCount"></span>
+          <button id="nextStep" type="button" data-ru="Далее →">Next →</button>
+          <button id="flowReset" type="button" data-ru="Сбросить">Reset</button>
+        </div>
+      </section>
+      <footer>
+        <p data-ru="Каждая правка начинает новый прогон трёх проверок. Порядок событий показан для наглядности. В примере тайм-аут задан специально. Проверка ссылок ищет пустые адреса и заглушки, не открывая сайты.">Each change starts a fresh run of all three checks. Timing is illustrative. The timeout is simulated. The link rule checks for missing destinations and placeholders without opening any URLs.</p>
+        <p class="proof"><a href="outcomes.json" data-ru="Четыре результата Python · JSON">Four Python outcomes · JSON</a>
+          <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/examples/replay_lab.py" data-ru="Повторить на Python ↗">Reproduce with Python ↗</a></p>
+      </footer>
+    </div>
   </main>
 </body>
 </html>
