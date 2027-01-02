@@ -1,0 +1,67 @@
+{
+  "package": "agent-review-coordinator",
+  "version": "0.3.2",
+  "date": "2027-01-02",
+  "os": "Windows",
+  "environments": [
+    {
+      "python": "3.11.18",
+      "distribution": "sdist",
+      "archive_sha256": "b155cdc87de52d585ec993902ad2f02ffa9a4d424361b58436e9c1d1f243154d"
+    },
+    {
+      "python": "3.14.7",
+      "distribution": "wheel",
+      "archive_sha256": "2f3af3d01c9e2ef853af9662e7078a0b197d3320af5a671e8be9f8e2499e61d3"
+    },
+    {
+      "python": "3.15.3",
+      "distribution": "wheel",
+      "archive_sha256": "2f3af3d01c9e2ef853af9662e7078a0b197d3320af5a671e8be9f8e2499e61d3"
+    }
+  ],
+  "benchmark": {
+    "schema_version": 1,
+    "provider": "local",
+    "unit": "reviewer_calls",
+    "rounds": 100,
+    "scenarios": [
+      {
+        "scenario": "distinct",
+        "requests": 1200,
+        "baseline_calls": 1200,
+        "coordinated_calls": 1200,
+        "saved_calls": 0,
+        "saved_percent": 0.0,
+        "reports_equal": true
+      },
+      {
+        "scenario": "pairs",
+        "requests": 1200,
+        "baseline_calls": 1200,
+        "coordinated_calls": 600,
+        "saved_calls": 600,
+        "saved_percent": 50.0,
+        "reports_equal": true
+      },
+      {
+        "scenario": "burst",
+        "requests": 1200,
+        "baseline_calls": 1200,
+        "coordinated_calls": 300,
+        "saved_calls": 900,
+        "saved_percent": 75.0,
+        "reports_equal": true
+      },
+      {
+        "scenario": "sequential",
+        "requests": 1200,
+        "baseline_calls": 1200,
+        "coordinated_calls": 1200,
+        "saved_calls": 0,
+        "saved_percent": 0.0,
+        "reports_equal": true
+      }
+    ]
+  }
+}

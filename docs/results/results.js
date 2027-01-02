@@ -2,7 +2,7 @@
 
 if (new URLSearchParams(location.search).get("lang") === "ru") {
   document.documentElement.lang = "ru";
-  document.title = "Результаты · Agent Coordinator 0.3.1";
+  document.title = "Результаты · Agent Coordinator 0.3.2";
   for (const node of document.querySelectorAll("[data-ru]")) node.textContent = node.dataset.ru;
   const toggle = document.getElementById("language");
   toggle.textContent = "EN";

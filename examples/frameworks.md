@@ -1,6 +1,6 @@
 # Try Agent Coordinator in a Python workflow
 
-All three examples use the **published 0.3.1 package**, a real framework runtime
+All three examples use the **published 0.3.2 package**, a real framework runtime
 and small, invented drafts. No API key, account or model is required. Each
 script checks its own result and exits with an error on a mismatch. The checks
 look for empty Markdown destinations and ambiguous numeric dates. They never
@@ -20,7 +20,7 @@ there. The example environment settings apply only to direct script runs.
 [Download or inspect langgraph_review.py](langgraph_review.py) · [Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api)
 
 ```sh
-python -m pip install agent-review-coordinator==0.3.1 langgraph==1.3.6
+python -m pip install agent-review-coordinator==0.3.2 langgraph==1.3.6
 python langgraph_review.py
 ```
 
@@ -44,7 +44,7 @@ so this example gives no estimate of token savings or API costs.
 [Download or inspect crewai_review.py](crewai_review.py) · [Flows](https://docs.crewai.com/en/concepts/flows)
 
 ```sh
-python -m pip install agent-review-coordinator==0.3.1 crewai==1.15.56
+python -m pip install agent-review-coordinator==0.3.2 crewai==1.15.56
 python crewai_review.py
 ```
 
@@ -67,7 +67,7 @@ just one of the two problematic values. The result should still be `hold`.
 [Download or inspect autogen_review.py](autogen_review.py) · [AutoGen Core messages](https://microsoft.github.io/autogen/stable/user-guide/core-user-guide/framework/message-and-communication.html)
 
 ```sh
-python -m pip install agent-review-coordinator==0.3.1 autogen-core==0.7.5
+python -m pip install agent-review-coordinator==0.3.2 autogen-core==0.7.5
 python autogen_review.py
 ```
 

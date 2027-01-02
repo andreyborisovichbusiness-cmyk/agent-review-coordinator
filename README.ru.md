@@ -10,7 +10,7 @@
 
 [Попробовать модель в браузере](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/lab/?lang=ru) · [Сайт проекта](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru) · [Видео за 40 секунд](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru#demo) · [Руководство](docs/guide.md) · [Версия 0.3.2](CHANGELOG.md) · [English](README.md)
 
-[Почему остановился редактор?](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/lab/?scene=workflow&lang=ru) · [Результаты и воспроизводимые замеры 0.3.1](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/results/?lang=ru)
+[Почему остановился редактор?](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/lab/?scene=workflow&lang=ru) · [Результаты и воспроизводимые замеры 0.3.2](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/results/?lang=ru)
 
 ## Запуск
 

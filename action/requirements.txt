@@ -1,1 +1,1 @@
-agent-review-coordinator==0.3.1 --hash=sha256:b2ab073f01a26a00318f1b2e17774f7401efa0115d97b32a2f27eb6d679792b9
+agent-review-coordinator==0.3.2 --hash=sha256:2f3af3d01c9e2ef853af9662e7078a0b197d3320af5a671e8be9f8e2499e61d3

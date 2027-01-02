@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Results · Agent Coordinator 0.3.1</title>
+  <title>Results · Agent Coordinator 0.3.2</title>
   <meta name="description" content="How overlapping requests affect reviewer calls. Reproduce the results, inspect independent package checks and try a dependency failure in the browser.">
   <meta name="theme-color" content="#f6f7f1">
   <link rel="icon" href="../media/mark.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
     <a id="language" href="?lang=ru" hreflang="ru" lang="ru" aria-label="На русском">RU</a>
   </nav></header>
   <main class="wrap">
-    <div class="overline"><a href="https://pypi.org/project/agent-review-coordinator/0.3.1/">PyPI · 0.3.1</a> &nbsp; / &nbsp; <time datetime="2027-01-02" data-ru="2 января 2027">2 January 2027</time></div>
+    <div class="overline"><a href="https://pypi.org/project/agent-review-coordinator/0.3.2/">PyPI · 0.3.2</a> &nbsp; / &nbsp; <time datetime="2027-01-02" data-ru="2 января 2027">2 January 2027</time></div>
     <h1 data-ru="Когда можно сократить число вызовов?">When can one review serve four requests?</h1>
     <p class="lead" data-ru="Agent Coordinator объединяет одинаковые запросы, пока исполнитель занят. После завершения проверки новый запрос запускает её заново.">Agent Coordinator shares identical requests while a reviewer is working. Once the review finishes, the same request starts a new call.</p>
     <section class="study" aria-labelledby="studyTitle">
@@ -42,7 +42,8 @@
     <div class="jump">
       <a class="primary" id="playFlow" href="../lab/?scene=workflow" data-ru="Запустить три проверки →">Try three parallel checks →</a>
       <a id="playRace" href="../lab/" data-ru="Сравнить поздние ответы">Compare late replies</a>
-      <a href="measurements.json" data-ru="Данные · JSON">Raw counts · JSON</a>
+      <a href="measurements-0.3.2.json" data-ru="Данные 0.3.2 · JSON">0.3.2 counts · JSON</a>
+      <a href="measurements.json" data-ru="Архив 0.3.1 · JSON">0.3.1 archive · JSON</a>
     </div>
     <section class="section" id="evidence">
       <h2 data-ru="Что проверили участники">What contributors verified</h2>
@@ -62,10 +63,10 @@
     </section>
     <section class="section" id="maintenance">
       <h2 data-ru="Сопровождение проекта">Maintaining the project</h2>
-      <p data-ru="На 2 января 2027 года принято 23 изменения от 14 аккаунтов. Сопровождающий Андрей Борисович использует Codex для изучения изменений, подготовки тестов и проверки релизов.">As of 2 January 2027, the project had merged 23 pull requests from 14 contributor accounts. Maintainer Andrey Borisovich uses Codex to review changes, develop regression tests and check releases.</p>
+      <p data-ru="На 2 января 2027 года принято 25 изменений от 14 аккаунтов. Сопровождающий Андрей Борисович использует Codex для изучения изменений, подготовки тестов и проверки релизов.">As of 2 January 2027, the project had merged 25 pull requests from 14 contributor accounts. Maintainer Andrey Borisovich uses Codex to review changes, develop regression tests and check releases.</p>
       <ul>
         <li><a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/pulls?q=is%3Apr+is%3Amerged" data-ru="Принятые изменения ↗">Merged contributions ↗</a></li>
-        <li><a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/actions/runs/53271757938" data-ru="11 успешных проверок · Windows и Linux · Python 3.11–3.15 ↗">11 passing jobs · Windows and Linux · Python 3.11–3.15 ↗</a></li>
+        <li><a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/actions/runs/53281296021" data-ru="11 успешных проверок · Windows и Linux · Python 3.11–3.15 ↗">11 passing jobs · Windows and Linux · Python 3.11–3.15 ↗</a></li>
         <li><a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/actions/runs/53271757938/job/164973781992#step:7:1" data-ru="Собственная проверка семи документов в CI на 0.3.1 ↗">Our CI checked seven documents with 0.3.1 ↗</a></li>
         <li><a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/tree/main/docs/measurements/0.3.0#public-documentation-snapshots" data-ru="Предыдущий замер на открытых снимках документации · 520 из 522 файлов ↗">Earlier maintainer run on documentation snapshots · 520 of 522 files checked ↗</a></li>
       </ul>
@@ -75,16 +76,16 @@
     <section class="section" id="reproduce">
       <h2 data-ru="Повторите замер">Reproduce the benchmark</h2>
       <p data-ru="В чистом виртуальном окружении Python 3.11 или новее выполните две команды. Ключ API не требуется. На Windows мы получили одинаковые счётчики в Python 3.11.18, 3.14.7 и 3.15.3.">Run these commands in a fresh Python 3.11+ virtual environment. No API key is needed. We obtained identical counts on Windows with Python 3.11.18, 3.14.7 and 3.15.3.</p>
-      <pre tabindex="0"><code>python -m pip install agent-review-coordinator==0.3.1
+      <pre tabindex="0"><code>python -m pip install agent-review-coordinator==0.3.2
 python -I -m agent_coordinator benchmark --rounds 100 --json</code></pre>
       <p data-ru="Для проверки сценария с редактором выполните команду ниже из корня репозитория. Сравните результат с четырьмя сохранёнными исходами.">To verify the editor demo, run the command below from the repository root and compare the four outcomes with the saved file.</p>
       <pre tabindex="0"><code>python -I examples/replay_lab.py</code></pre>
       <div class="jump"><a href="../lab/outcomes.json" data-ru="Проверки редактора · JSON">Editor outcomes · JSON</a>
-      <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/ac3788f695b8ad32f8b12bb11629115f33a84870/src/agent_coordinator/benchmark.py" data-ru="Код замера ↗">Benchmark source ↗</a></div>
+      <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.3.2/src/agent_coordinator/benchmark.py" data-ru="Код замера ↗">Benchmark source ↗</a></div>
     </section>
     <footer>
       <a class="primary" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/issues/54" data-ru="Попробовать в своём проекте ↗">Try it in your project ↗</a>
-      <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/tag/v0.3.1" data-ru="Выпуск 0.3.1 ↗">Release 0.3.1 ↗</a>
+      <a href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/tag/v0.3.2" data-ru="Выпуск 0.3.2 ↗">Release 0.3.2 ↗</a>
     </footer>
   </main>
 </body>
