@@ -23,6 +23,37 @@ class DocumentTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(c["report"]["verdict"] == "pass" for c in result["checks"]))
         self.assertIn("Замечаний нет", result["checks"][0]["report"]["finding"])
 
+    async def test_flagged_russian_text(self):
+        text = "Открытие 04/05/27.\n[План](#)\nУТОЧНИТЬ название."
+        result = await review_document(text, checks=["dates", "links", "clarity"], language="ru")
+        self.assertEqual(
+            [(c["reviewer"], c["status"], c["report"]["verdict"]) for c in result["checks"]],
+            [
+                ("dates", "accepted", "attention"),
+                ("links", "accepted", "attention"),
+                ("clarity", "accepted", "attention"),
+            ],
+        )
+        expected = [
+            ("Неоднозначная дата", "L1 · Открытие 04/05/27.", "Уточните", "числовые даты"),
+            ("Ссылка без адреса", "L2 · [План](#)", "Замените заглушку", "простые ссылки"),
+            (
+                "Текст требует правки",
+                "L3 · УТОЧНИТЬ название.",
+                "Замените пометки",
+                "Поиск пометок",
+            ),
+        ]
+        for row, (finding, evidence, next_step, limitation) in zip(
+            result["checks"], expected, strict=True
+        ):
+            with self.subTest(reviewer=row["reviewer"]):
+                report = row["report"]
+                self.assertIn(finding, report["finding"])
+                self.assertEqual(report["evidence"], evidence)
+                self.assertIn(next_step, report["next_step"])
+                self.assertIn(limitation, report["limitation"])
+
     async def test_partial_failure_does_not_expose_exception(self):
         bad = AsyncMock(side_effect=RuntimeError("private traceback"))
         good = AsyncMock(return_value=Report("OK", "line 4", "check", "draft"))
