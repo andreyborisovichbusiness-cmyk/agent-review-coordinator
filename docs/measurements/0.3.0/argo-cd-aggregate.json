@@ -1,0 +1,13 @@
+{
+  "repository": "argoproj/argo-cd",
+  "source_commit": "77f1c8c1556ad00547e9d94ca259bc1e8c740644",
+  "result": {
+    "package": "0.3.0",
+    "files": 469,
+    "pass": 468,
+    "attention": 0,
+    "blank": 0,
+    "oversize": 1,
+    "error": 0
+  }
+}

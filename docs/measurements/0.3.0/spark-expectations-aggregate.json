@@ -1,0 +1,13 @@
+{
+  "repository": "asingamaneni/spark-expectations",
+  "source_commit": "22d5ef87e345d2591028a7c6288cbf3b93bd1ea2",
+  "result": {
+    "package": "0.3.0",
+    "files": 53,
+    "pass": 51,
+    "attention": 1,
+    "blank": 1,
+    "oversize": 0,
+    "error": 0
+  }
+}

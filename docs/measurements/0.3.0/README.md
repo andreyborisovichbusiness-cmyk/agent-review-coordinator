@@ -42,6 +42,25 @@ All three contributors disclosed AI assistance. These are contributor tests. Non
 
 For project CI results see the [date tests](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/actions/runs/53264913274), [excerpt tests](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/actions/runs/53265685105) and [Russian findings](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/actions/runs/53267127261). Each ran in this repository. A passing run on a proposed change does not establish that the released package includes the fix.
 
+## Public documentation snapshots
+
+We ran the 0.3.0 wheel on two fixed GitHub source archives using Windows and Python 3.12.16. We chose the repositories because of public documentation issues. The project owners did not run these scans. This convenience sample cannot establish adoption or an error rate for Markdown in general.
+
+| Source ZIP at the tested commit | Markdown files | Checked | No match | Flagged files | Skipped | JSON |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [Spark Expectations fork · 22d5ef8](https://github.com/asingamaneni/spark-expectations/archive/22d5ef87e345d2591028a7c6288cbf3b93bd1ea2.zip) | 53 | 52 | 51 | 1 | 1 blank | [Counts](spark-expectations-aggregate.json) |
+| [Argo CD · 77f1c8c](https://github.com/argoproj/argo-cd/archive/77f1c8c1556ad00547e9d94ca259bc1e8c740644.zip) | 469 | 468 | 468 | 0 | 1 oversized | [Counts](argo-cd-aggregate.json) |
+
+Of **522 files**, 520 were checked. One file contained two placeholder destinations. In a temporary copy of the [Databricks guide](https://github.com/asingamaneni/spark-expectations/blob/22d5ef87e345d2591028a7c6288cbf3b93bd1ea2/docs/configurations/databricks_setup_guide.md#L9-L10), the reviewer flagged lines 9 and 10. After one replacement it flagged line 10. After both replacements the exit code changed from 1 to 0. We [reported this comparison](https://github.com/asingamaneni/spark-expectations/issues/25#issuecomment-8302102364) in the existing issue. No upstream files were modified.
+
+The skipped files were a blank `configurations_file.md` and an 88,961-byte `declarative-setup.md`. The latter exceeds the 64,000-byte per-document limit. A pass means the local rule found no matching placeholders. It cannot establish that a URL works, or that all Markdown formatting is correct.
+
+To reproduce, download either pinned archive above. With the released package installed, run the [scanner](../../../examples/scan_docs.py) from this repository. It reads Markdown under the archive's top-level `docs/` directory, excludes `node_modules`, and prints totals without extracting files or executing project code.
+
+```sh
+python -I examples/scan_docs.py path/to/source.zip
+```
+
 ## Live documentation check
 
 Our own [GitHub Actions integration](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/actions/runs/53267388833/job/164959897652#step:7:1) ran the published 0.3.0 wheel on **seven actual project documents** at [5b2580f](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/5b2580f133ca0088aa1b5e1f2f970fd2ee3d5412/.github/workflows/ci.yml). It recorded seven local calls, seven passes, zero findings and zero incomplete checks. Each document was checked once. There was no duplicate work to share. This is first-party use in CI.
