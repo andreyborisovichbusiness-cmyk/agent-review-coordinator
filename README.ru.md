@@ -80,6 +80,9 @@ agent-coordinator review examples/guide.md --plan examples/review.json --lang ru
 
 ## Экономия вызовов
 
+[Замеры за 100 раундов, исходные JSON и отчёты трёх участников](docs/measurements/0.3.0/README.md).
+[Как подключить проверку Markdown в GitHub Actions](docs/measurements/0.3.0/README.md#try-it-in-another-repository).
+
 Нажмите **Экономия вызовов** или запустите `agent-coordinator benchmark`. Для сохранения результатов используйте `agent-coordinator benchmark --rounds 10 --json`.
 
 | Сценарий за 10 раундов | Напрямую | Через координатор | Экономия |

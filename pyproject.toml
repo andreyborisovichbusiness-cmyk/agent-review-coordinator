@@ -52,6 +52,7 @@ packages = ["src/agent_coordinator"]
 [tool.hatch.build.targets.sdist]
 include = [
     "/action.yml", "/action/*.py", "/action/requirements.txt",
+    "/docs/measurements/0.3.0/*.md", "/docs/measurements/0.3.0/*.json",
     "/src/agent_coordinator", "/tests/*.py", "/tests/test_lab.cjs", "/examples/*.md", "/examples/*.py",
     "/examples/*.json", "/docs/lab/*.html", "/docs/lab/*.css", "/docs/lab/*.js", "/docs/*.md", "/docs/*.jpg", "/README.ru.md", "/CHANGELOG.md",
     "/README.md", "/PYPI.md", "/SECURITY.md", "/CONTRIBUTING.md", "/start-studio.cmd",

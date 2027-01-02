@@ -1,0 +1,102 @@
+{
+  "python": "3.12.16",
+  "os": "Windows",
+  "wheel_sha256": "c4b01cf97d4b8cfd25a43327fca1cc08897fc3da532993014d820cf6eae447ae",
+  "benchmark": {
+    "schema_version": 1,
+    "provider": "local",
+    "unit": "reviewer_calls",
+    "rounds": 100,
+    "scenarios": [
+      {
+        "scenario": "distinct",
+        "requests": 1200,
+        "baseline_calls": 1200,
+        "coordinated_calls": 1200,
+        "saved_calls": 0,
+        "saved_percent": 0.0,
+        "reports_equal": true
+      },
+      {
+        "scenario": "pairs",
+        "requests": 1200,
+        "baseline_calls": 1200,
+        "coordinated_calls": 600,
+        "saved_calls": 600,
+        "saved_percent": 50.0,
+        "reports_equal": true
+      },
+      {
+        "scenario": "burst",
+        "requests": 1200,
+        "baseline_calls": 1200,
+        "coordinated_calls": 300,
+        "saved_calls": 900,
+        "saved_percent": 75.0,
+        "reports_equal": true
+      },
+      {
+        "scenario": "sequential",
+        "requests": 1200,
+        "baseline_calls": 1200,
+        "coordinated_calls": 1200,
+        "saved_calls": 0,
+        "saved_percent": 0.0,
+        "reports_equal": true
+      }
+    ]
+  },
+  "contributor_test_replays": [
+    {
+      "pr": 50,
+      "head": "fcaa830498a0a58adf8c27cd3ad0876e2a14d414",
+      "passed": [
+        "CommandTests.test_review_rejects_invalid_timeout_and_limit"
+      ]
+    },
+    {
+      "pr": 51,
+      "head": "b5e040f5394c4d3b18949524a1dc887e91c64ce1",
+      "passed": [
+        "CommandTests.test_studio_port_boundaries"
+      ]
+    },
+    {
+      "pr": 52,
+      "head": "aca220d927922b4113e8ffa1521034a258e57da0",
+      "passed": [
+        "DocumentTests.test_ambiguous_slash_dates_at_line_boundaries",
+        "DocumentTests.test_nonambiguous_and_out_of_range_dates_are_not_flagged"
+      ]
+    },
+    {
+      "pr": 55,
+      "head": "651ae5243e653d6c149e065fd59b3385c3551b2c",
+      "passed": [
+        "DocumentTests.test_flagged_russian_text"
+      ]
+    }
+  ],
+  "clarity_comparison": {
+    "pr": 53,
+    "head": "09e4fcf62f76b37b6e944fff016266c2991d4db8",
+    "tests": [
+      "test_clarity_evidence_keeps_first_long_sentence_after_short_sentences",
+      "test_clarity_evidence_for_short_late_sentence_has_only_leading_ellipsis",
+      "test_clarity_evidence_prioritizes_marker_over_long_sentence"
+    ],
+    "release": {
+      "failed_tests": [
+        "test_clarity_evidence_keeps_first_long_sentence_after_short_sentences",
+        "test_clarity_evidence_for_short_late_sentence_has_only_leading_ellipsis"
+      ],
+      "verdict": "attention",
+      "shows_long_sentence": false
+    },
+    "candidate": {
+      "failed_tests": [],
+      "verdict": "attention",
+      "shows_long_sentence": true
+    }
+  }
+}

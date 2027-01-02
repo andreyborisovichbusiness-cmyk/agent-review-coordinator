@@ -102,7 +102,7 @@
     </div>
   </section>
   <section class="wrap results" id="benchmark">
-    <p class="kicker" data-ru="10 раундов · 120 запросов">10 rounds · 120 requests</p>
+    <p class="kicker" data-ru="100 раундов · 1 200 запросов">100 rounds · 1,200 requests</p>
     <h2 data-ru="Когда можно сэкономить вызовы?">When does sharing save calls?</h2>
     <p data-ru="Выберите один из четырёх локальных тестов. Во всех сценариях результаты совпали с прямым запуском.">Choose a recorded local workload. Every report matched the direct run.</p>
     <div class="compare">
@@ -113,15 +113,16 @@
         <button aria-pressed="false" data-case="sequential" data-ru="Четыре волны по очереди">Four separate waves</button>
       </div>
       <div class="chart" aria-live="polite" aria-atomic="true">
-        <div class="labels"><span data-ru="Напрямую">Direct calls</span><strong>120</strong></div><div class="bar"></div>
-        <div class="labels"><span data-ru="Через координатор">Coordinated calls</span><strong id="calls">30</strong></div><div class="bar green"><div></div></div>
+        <div class="labels"><span data-ru="Напрямую">Direct calls</span><strong>1200</strong></div><div class="bar"></div>
+        <div class="labels"><span data-ru="Через координатор">Coordinated calls</span><strong id="calls">300</strong></div><div class="bar green"><div></div></div>
         <p><strong id="saved">75%</strong> <span data-ru="вызовов сэкономлено">of calls saved</span></p>
       </div>
     </div>
     <p class="minor" data-ru="Это число запусков локальных функций на синтетических данных. Стоимость API, расход токенов и задержка зависят от вашего приложения.">This synthetic benchmark counts local callback starts. API costs, token use and latency depend on your application.</p>
-    <code class="terminal">agent-coordinator benchmark --rounds 10</code>
-    <div class="links"><a class="under" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/docs/guide.md#benchmark-method" data-ru="Методика ↗">Benchmark method ↗</a>
-      <a class="under" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/issues/new?template=integration.md" data-ru="Рассказать о своём запуске ↗">Share your results ↗</a></div>
+    <code class="terminal">agent-coordinator benchmark --rounds 100 --json</code>
+    <div class="links"><a class="under" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/tree/main/docs/measurements/0.3.0" data-ru="Результаты, тесты участников и JSON ↗">Results, contributor tests and JSON ↗</a>
+      <a class="under" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/docs/guide.md#benchmark-method" data-ru="Методика ↗">Benchmark method ↗</a>
+      <a class="under" href="https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/issues/54" data-ru="Рассказать о своём запуске ↗">Share your results ↗</a></div>
   </section>
 </main>
 <footer><div class="wrap">

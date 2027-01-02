@@ -88,13 +88,13 @@ byId("replay").addEventListener("click", () => {
   tick(start);
 });
 
-// Recorded with agent-coordinator benchmark --rounds 10 --json.
-const workloads = {distinct:120, pairs:60, burst:30, sequential:120};
+// Recorded with agent-coordinator benchmark --rounds 100 --json.
+const workloads = {distinct:1200, pairs:600, burst:300, sequential:1200};
 const cases = document.querySelectorAll("[data-case]");
 for (const choice of cases) choice.addEventListener("click", () => {
   for (const button of cases) button.setAttribute("aria-pressed", String(button === choice));
   const calls = workloads[choice.dataset.case];
   byId("calls").textContent = calls;
-  document.querySelector(".green div").style.width = (100 * calls / 120) + "%";
-  byId("saved").textContent = (100 - 100 * calls / 120) + "%";
+  document.querySelector(".green div").style.width = (100 * calls / workloads.distinct) + "%";
+  byId("saved").textContent = (100 - 100 * calls / workloads.distinct) + "%";
 });

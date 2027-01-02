@@ -71,6 +71,9 @@ cloning the repository, follow the
 
 ## Measure call savings
 
+[See the 100-round measurements, raw JSON and three contributor reports](docs/measurements/0.3.0/README.md).
+[Try the Markdown check in GitHub Actions](docs/measurements/0.3.0/README.md#try-it-in-another-repository).
+
 Choose **Call savings** in Studio or run the same offline comparison.
 
 ```sh
