@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Compare delayed replies and duplicate requests in Replay Lab, available on the project site and offline in Studio. Edit a running scenario, scrub its timeline and export a JSON snapshot in either interface language.
+- Explain how to save a review report when a workflow plan is selected in Open report. Thanks to @hcyinnn (#39).
+- Keep support for existing 0.2 review reports and the Python 3.11+ standard-library installation.
+
 ## 0.2.3
 
 - Step through live and saved reviews using the Previous event and Next event buttons. Studio shows both the number and percentage of calls avoided. Thanks to @hcyinnn (#35, #37).

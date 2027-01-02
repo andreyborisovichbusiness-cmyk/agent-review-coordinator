@@ -6,6 +6,7 @@ const lang = byId("language");
 const t = (en, russian) => ru ? russian : en;
 if (ru) {
   document.documentElement.lang = "ru";
+  byId("tryLab").href = "lab/?lang=ru";
   document.title = "Agent Coordinator · Параллельная проверка документов на Python";
   for (const el of document.querySelectorAll("[data-ru]")) el.textContent = el.dataset.ru;
   lang.lang = lang.hreflang = "en";

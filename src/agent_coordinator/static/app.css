@@ -47,6 +47,8 @@ input {accent-color:#21644b;width:16px;height:16px;margin:0}
 .route button,.controls button {color:#dcffdb;font-size:13px;border:1px solid #6c907e}
 .board button:hover:enabled {background:#325948}
 .board :focus-visible {outline-color:#a0f4bd}
+#lab {text-decoration:none;font-weight:600;color:var(--green);border-radius:8px}
+#lab:hover {background:#e8f1ea}
 .actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #compare {display:flex;align-items:center;gap:9px;background:var(--green);color:white;border-color:var(--green)}
 #compare:hover {background:#093d2c}

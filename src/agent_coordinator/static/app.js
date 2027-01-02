@@ -2,12 +2,12 @@
 const $ = id => document.getElementById(id);
 const labels = {
   en: {
-    plan: "Save workflow", editor: "Editor", merge: "Have an editor summarize the reviews", source:"Draft",
+    lab: "Replay Lab ↗", plan: "Save workflow", editor: "Editor", merge: "Have an editor summarize the reviews", source:"Draft",
     title: "Document review", subtitle: "Check a draft with a team of local reviewers.",
     local: "Local rules · no API", explain: "Try a handoff", doc: "Source document",
     compare: "Call savings", activity: "Agent activity", importRun: "Open report",
     importedRun: "Recorded run", readOnly: "Local replay only. Opening a report never starts agents.",
-    badFile: "Choose a version 0.2 review JSON with a timeline (up to 8 MB).", planFile: "This file describes a workflow, not a replayable report. Run review, then Save JSON to get a report you can open here.",
+    badFile: "Choose a 0.2 or 0.3 review JSON with a timeline (up to 8 MB).", planFile: "This file describes a workflow, not a replayable report. Run review, then Save JSON to get a report you can open here.",
     method: "Each round sends 12 requests to the same three local reviewers, first directly and then through the coordinator.",
     caution: "The bars count reviewer calls. Token use, API fees and real-world traffic may differ.",
     distinct: "All unique", pairs: "Two copies together", burst: "Four copies together", sequential: "Four separate waves",
@@ -31,12 +31,12 @@ const labels = {
     replace: "Replace the current draft?", imported: "Text file loaded.", bytes: "bytes"
   },
   ru: {
-    plan: "Скачать сценарий", editor: "Редактор", merge: "Передать результаты редактору для сводки", source:"Текст",
+    lab: "Модель ↗", plan: "Скачать сценарий", editor: "Редактор", merge: "Передать результаты редактору для сводки", source:"Текст",
     title: "Проверка документа", subtitle: "Выберите, что проверить в тексте. Каждый исполнитель даст отдельный отчёт.",
     local: "Локальные правила · без API", explain: "Смена версии", doc: "Исходный текст",
     compare: "Экономия вызовов", activity: "Работа агентов", importRun: "Открыть отчёт",
     importedRun: "Запись проверки", readOnly: "Локальный просмотр. При открытии отчёта агенты не запускаются.",
-    badFile: "Выберите JSON отчёта версии 0.2 со шкалой событий до 8 МБ.", planFile: "Этот файл описывает сценарий, а не отчёт для воспроизведения. Запустите проверку, затем скачайте JSON, чтобы получить отчёт, который можно открыть здесь.",
+    badFile: "Выберите JSON отчёта 0.2 или 0.3 со шкалой событий до 8 МБ.", planFile: "Этот файл описывает сценарий, а не отчёт для воспроизведения. Нажмите «Проверить текст», затем «Скачать JSON» и откройте полученный отчёт.",
     method: "В каждом раунде три локальных исполнителя получают 12 запросов. Сначала напрямую, затем через координатор.",
     caution: "Измеряются вызовы исполнителей. Расход токенов, плата за API и результаты на ваших задачах могут отличаться.",
     distinct: "Все запросы разные", pairs: "По два одинаковых сразу", burst: "По четыре одинаковых сразу", sequential: "Четыре повтора по очереди",
@@ -75,6 +75,7 @@ function translate() {
   document.documentElement.lang = language;
   document.querySelectorAll("[data-t]").forEach(node => node.textContent = t[node.dataset.t]);
   $("lang").textContent = language === "en" ? "RU" : "EN";
+  $("lab").href = "/lab/?lang=" + language;
   doc.placeholder = t.start;
 }
 function invalidate() {

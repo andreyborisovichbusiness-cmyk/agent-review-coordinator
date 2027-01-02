@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f1">
+  <meta name="description" content="Replay a race between two document revisions. Change the reply order and compare how many calls each approach makes. Runs in your browser.">
+  <title>Replay Lab · Agent Coordinator</title>
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="engine.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+  <header><nav class="wrap">
+    <a class="brand" id="home" href="../">
+      <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#133e34"/>
+        <path d="M10 19h4c6 0 3-9 10-9m-10 9c6 0 3 8 10 8" stroke="#dcfbd2" stroke-width="2" fill="none"/>
+        <circle cx="10" cy="19" r="3.5" fill="#adf286"/><circle cx="25" cy="10" r="3.5" fill="white"/><circle cx="25" cy="27" r="3.5" fill="white"/>
+      </svg>Agent Coordinator</a>
+    <a id="back" href="../" data-ru="← На главную">← Overview</a>
+    <a id="language" href="?lang=ru" hreflang="ru" lang="ru" aria-label="На русском">RU</a>
+  </nav></header>
+  <main class="wrap">
+    <div class="overline" data-ru="Интерактивная модель">Replay lab</div>
+    <h1 data-ru="Что, если старый ответ придёт последним?">What if the old reply arrives last?</h1>
+    <p class="lead" data-ru="Музей меняет время открытия во время проверки. Запустите модель, поменяйте задержку и сравните ответы.">The museum changes its hours during a review. Replay the race, adjust the delay and compare the answers.</p>
+    <noscript>Enable JavaScript to run the simulation. Для работы модели включите JavaScript.</noscript>
+    <div class="stage">
+      <section class="board" aria-labelledby="museum">
+        <div class="scene">
+          <div class="sign">
+            <h2 id="museum" data-ru="Музей · открытие">Museum opens at</h2>
+            <div class="clock" id="time">10:00</div>
+            <span class="revision" id="revision"></span>
+          </div>
+          <svg class="museum" viewBox="0 0 300 145" fill="none" aria-hidden="true">
+            <circle cx="209" cy="53" r="42" fill="#d5ef91"/>
+            <g stroke="#709885" stroke-width="1.25" stroke-linecap="round">
+              <path d="M2 128h295M24 134h218m13 0h19M55 140h143M6 48h57m-44-6h32m186 26h54m-43-6h15m-236 9h27"/>
+              <path d="M32 126v-19m0 10c-21-19-6-44 0-51 8 8 19 34 0 51M259 127V96m0 21c-18-17-11-40 0-53 11 13 18 42 0 53M279 127v-12m0 4c-9-8-6-23 0-29 6 6 9 21 0 29"/>
+            </g>
+            <g stroke="#ceebcb" stroke-width="1.8" stroke-linejoin="round" fill="#143d35">
+              <path d="M56 126v-6h176v6M61 120v-6h166v6M66 114V64h156v50Z"/>
+              <path d="M55 58 144 15l89 43ZM68 54l76-33 76 33Z"/>
+              <circle cx="144" cy="40" r="6"/><path d="M60 58v7h168v-7"/>
+              <path id="column" d="M70 65v5h3v38h-3v6h16v-6h-3V70h3v-5M73 70h10m-10 38h10"/>
+              <use href="#column" x="33"/><use href="#column" x="66"/><use href="#column" x="99"/><use href="#column" x="132"/>
+              <path d="M91 114V87a7 7 0 0 1 14 0v27m19 0V87a7 7 0 0 1 14 0m18 27V87a7 7 0 0 1 14 0v27m21 0V87a7 7 0 0 1 14 0v27" stroke="#709885" fill="none"/>
+            </g>
+          </svg>
+        </div>
+        <div class="lanes">
+          <div class="lane">
+            <span class="badge">A</span><strong>09:00</strong>
+            <div class="track"><div id="oldBar"></div></div><span class="status" id="oldStatus"></span>
+          </div>
+          <div class="lane">
+            <span class="badge">B</span><strong id="nextTime">10:00</strong>
+            <div class="track"><div id="newBar"></div></div><span class="status" id="newStatus"></span>
+          </div>
+        </div>
+        <div class="transport">
+          <button type="button" class="play" id="play"><span id="icon" aria-hidden="true">▶</span><span id="playLabel" data-ru="Повторить">Replay</span></button>
+          <input type="range" min="0" max="6500" step="1" value="6500" id="scrub" aria-label="Timeline">
+          <span id="elapsed"></span>
+        </div>
+      </section>
+      <section class="settings" aria-labelledby="test">
+        <div class="row"><h2 id="test" data-ru="Условия запуска">Run settings</h2><button id="reset" data-ru="Сбросить">Reset</button></div>
+        <fieldset><legend data-ru="Одновременные запросы к A">Simultaneous requests to A</legend>
+          <div class="options">
+            <label><input type="radio" name="readers" value="1"><span>1</span></label>
+            <label><input type="radio" name="readers" value="2" checked><span>2</span></label>
+            <label><input type="radio" name="readers" value="4"><span>4</span></label>
+            <label><input type="radio" name="readers" value="8"><span>8</span></label>
+          </div>
+        </fieldset>
+        <div class="row"><label for="hour" data-ru="Новое время открытия">New opening time</label>
+          <select id="hour"><option>10:00</option><option>11:00</option><option>12:00</option></select>
+        </div>
+        <div class="rangeRow">
+          <div class="row"><label for="delay" data-ru="Время ответа B">Reviewer B delay</label><output id="delayValue" for="delay"></output></div>
+          <input type="range" min="1" max="7" step="1" value="2" id="delay">
+        </div>
+        <label class="auto"><input type="checkbox" id="auto" checked><span data-ru="Изменить время на 2-й секунде">Auto-edit at 2 seconds</span></label>
+        <button id="edit" data-ru="Изменить время сейчас">Edit hours now</button>
+        <p id="tip"></p>
+      </section>
+    </div>
+    <div class="results" aria-live="polite" aria-atomic="true">
+      <section class="result">
+        <h2 data-ru="Последний ответ побеждает">Last reply wins</h2>
+        <div class="answer"><strong id="direct"></strong><span id="directState"></span></div>
+        <p id="directCalls"></p>
+      </section>
+      <section class="result safe">
+        <h2 data-ru="С координатором">With Agent Coordinator</h2>
+        <div class="answer"><strong id="guarded"></strong><span id="guardedState"></span></div>
+        <p id="sharedCalls"></p>
+      </section>
+    </div>
+    <section class="log">
+      <div class="row"><h2 data-ru="Ход проверки">Event log</h2><button id="export" data-ru="Скачать JSON ↓">Download JSON ↓</button></div>
+      <ol id="events"></ol>
+    </section>
+    <footer data-ru="Локальная модель без запросов к API. Длительности заданы для наглядности. Считаем вызовы исполнителей, без оценки токенов или денег.">Local simulation with no API calls. Timings are illustrative. Counts refer to reviewer calls and do not estimate tokens or costs.</footer>
+  </main>
+</body>
+</html>

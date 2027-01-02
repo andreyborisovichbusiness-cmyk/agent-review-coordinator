@@ -281,6 +281,22 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(headers["Cache-Control"], "no-store")
         self.assertEqual(self.request("/other")[0], 404)
 
+    def test_replay_lab_serves_only_its_assets(self):
+        for path, mime, marker in [
+            ("/lab/?lang=ru", "text/html", b'id="scrub"'),
+            ("/lab/lab.css", "text/css", b".transport"),
+            ("/lab/engine.js", "text/javascript", b"museumRun"),
+            ("/lab/lab.js", "text/javascript", b"museumRun"),
+        ]:
+            with self.subTest(path=path):
+                status, content, headers = self.request(path)
+                self.assertEqual(status, 200)
+                self.assertEqual(headers.get_content_type(), mime)
+                self.assertIn(marker, content)
+                self.assertIn("default-src 'self'", headers["Content-Security-Policy"])
+        self.assertEqual(self.request("/lab/unknown.js")[0], 404)
+        self.assertEqual(self.request("/lab/?lang=ru", Host="example.org")[0], 403)
+
     def test_origin_host_and_explicit_json(self):
         for header in [
             {"Origin": "https://example.org"},

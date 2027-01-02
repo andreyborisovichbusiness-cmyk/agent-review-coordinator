@@ -53,6 +53,9 @@ jobs:
         run: agent-coordinator review README.md --checks links --fail-on-attention
       - run: node --check src/agent_coordinator/static/app.js
       - run: node --check src/agent_coordinator/static/activity.js
+      - run: node --check docs/site.js
+      - run: node --check docs/lab/lab.js
+      - run: node --test tests/test_lab.cjs
       - run: ruff check src tests examples
       - run: ruff format --check src tests examples
       - run: mypy src

@@ -7,6 +7,7 @@ import webbrowser
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
+from pathlib import Path
 
 from .benchmark import benchmark
 from .demo import run_demo
@@ -18,6 +19,12 @@ ASSETS = {
     "/app.js": ("app.js", "text/javascript"),
     "/activity.js": ("activity.js", "text/javascript"),
     "/app.css": ("app.css", "text/css"),
+}
+LAB_ASSETS = {
+    "/lab/": ("index.html", "text/html"),
+    "/lab/lab.css": ("lab.css", "text/css"),
+    "/lab/lab.js": ("lab.js", "text/javascript"),
+    "/lab/engine.js": ("engine.js", "text/javascript"),
 }
 
 
@@ -54,7 +61,22 @@ class Handler(BaseHTTPRequestHandler):
         if not self._valid_host():
             self._reply(403)
             return
-        asset = ASSETS.get(self.path.partition("?")[0])
+        path = self.path.partition("?")[0]
+        if path in LAB_ASSETS:
+            name, mime = LAB_ASSETS[path]
+            asset_file = files("agent_coordinator").joinpath("static", "lab", name)
+            if asset_file.is_file():
+                self._reply(200, asset_file.read_bytes(), mime)
+                return
+            # A source checkout keeps the same assets in the Pages directory.
+            source = Path(__file__).resolve().parent
+            source_file = source.parents[1] / "docs" / "lab" / name
+            if source.parent.name == "src" and source_file.is_file():
+                self._reply(200, source_file.read_bytes(), mime)
+            else:
+                self._reply(404)
+            return
+        asset = ASSETS.get(path)
         if not asset:
             self._reply(404)
             return

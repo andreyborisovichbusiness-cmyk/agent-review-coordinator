@@ -161,9 +161,31 @@ for short calls. Replay advances one event at a time at a fixed pace.
 a time. The arrow buttons on narrow screens do the same thing. Local
 rules may run too quickly to overlap. Async reviewers can overlap when they
 yield to the event loop. There is no live connection back to the original run.
-Use **Open report** with review JSON from 0.2 (up to 8 MB), including CLI
+Use **Open report** with review JSON from 0.2 or 0.3 (up to 8 MB), including CLI
 output from either provider. The file stays in the browser. A saved workflow
 contains only the plan and cannot be replayed as a run.
+
+## Replay Lab
+
+[Open the browser demo](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/lab/) or choose **Replay Lab** in Studio.
+The local page ships with the Python package. It runs offline in its own tab.
+The initial view shows the end of a synthetic run. Select **Replay** to start.
+
+1. With two simultaneous requests, A reads 09:00. At two seconds the editor
+   changes the draft to 10:00. B answers first. A finishes at 6.5 seconds.
+   The last-reply baseline shows 09:00. The coordinator keeps 10:00.
+2. Raise B’s delay to six seconds. Both approaches finish at 10:00. Scrub
+   between the replies to see the coordinator wait for the current version.
+3. Disable auto-edit, replay and choose **Edit hours now** before A finishes.
+   Replay retains the manual edit time. Changing a setting prepares a new
+   run. Use the arrow keys on the timeline to step by a quarter second.
+4. Choose one reader to see zero shared calls. Eight simultaneous readers
+   share one original call. A revision always requires its own new call.
+
+The event log and JSON snapshot cover the selected point in the simulation.
+This JSON describes an illustrative schedule, separate from a Studio review
+report. No model or network service is called. For measured callback counts
+use the Python benchmark.
 
 ## Empty-directory walkthrough
 

@@ -1,0 +1,123 @@
+:root {
+  color-scheme:light;
+  --ink:#133d34; --fog:#536b63; --leaf:#216949; --rule:#d8e1d8; --lime:#c8f49a;
+  --paper:#f6f7f1; --mono:ui-monospace,Consolas,monospace;
+}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);background:var(--paper);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+.wrap {width:min(1040px,91%);margin:auto}
+header {border-bottom:1px solid var(--rule)}
+nav,.brand,.row,.lane,.transport,.answer,.auto,.play {display:flex;align-items:center}
+nav {min-height:69px;gap:26px;font-size:14px}
+a {color:inherit;text-decoration:none;font-weight:600}
+a:hover,#reset:hover,#export:hover {text-decoration:underline;text-underline-offset:4px}
+.brand {margin-right:auto;gap:10px;font-size:19px;letter-spacing:-.6px;font-weight:720}
+#language {border:1px solid #bdcfc2;border-radius:8px;padding:6px 11px}
+.overline {margin:34px 0 7px;text-transform:uppercase;letter-spacing:2px;color:var(--leaf);font:600 12px var(--mono)}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(32px,3.8vw,52px);letter-spacing:-.046em;line-height:1.1;font-weight:680}
+h2 {font-size:19px;letter-spacing:-.025em;font-weight:650}
+.lead {color:var(--fog);margin:12px 0 25px;font-size:17px}
+.stage,.results {display:grid;grid-template-columns:1.58fr 1fr;gap:16px}
+.board,.settings,.result,.log {border-radius:20px;min-width:0}
+.board {padding:28px 30px;background:#143d35;color:white;display:flex;flex-direction:column;justify-content:space-between}
+.scene {display:flex;justify-content:space-between;align-items:center}
+.sign h2 {font-size:16px;color:#dcf6e8;font-weight:500;letter-spacing:0}
+.clock {font-size:clamp(58px,6.6vw,88px);font-weight:550;letter-spacing:-.06em;line-height:1.03;font-variant-numeric:tabular-nums}
+.revision {display:inline-flex;font:13px var(--mono);color:var(--lime);padding-top:10px}
+.museum {width:52%;align-self:end}
+.lanes {margin:26px 0}
+.lane {gap:12px;font:15px var(--mono)}
+.lane + .lane {margin-top:13px}
+.badge {display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#c9e8ff;color:var(--ink);font-weight:700}
+.lane + .lane .badge,.play {background:var(--lime)}
+.track {flex:1;background:#396057;border-radius:6px;height:8px;overflow:hidden}
+.track div {height:100%;border-radius:6px;transform-origin:left;background:#c9e8ff}
+.track #newBar {background:var(--lime)}
+.status {width:112px;text-align:right;font:14px "Segoe UI",system-ui,sans-serif;color:#d9ecdf}
+.status[data-stale="true"] {color:#ffd69e}
+.transport {border-top:1px solid #41645b;padding-top:21px;gap:18px}
+button,input,select {font:inherit;cursor:pointer}
+button {border:0;border-radius:10px;color:inherit;background:transparent;padding:0;font-weight:600}
+button:disabled {cursor:default}
+.play {gap:9px;justify-content:center;min-height:43px;min-width:126px;color:var(--ink);font-size:15px}
+.play:hover {background:#e2ffc5}
+#icon {font-size:13px}
+#elapsed {font:14px var(--mono);white-space:nowrap}
+input[type=range] {display:block;margin:0;width:100%;min-width:0;height:26px;accent-color:var(--leaf)}
+#scrub {flex:1;accent-color:var(--lime)}
+:focus-visible,input:focus-visible+span {outline:3px solid #0b79bd;outline-offset:3px}
+.board :focus-visible {outline-color:#fff}
+.settings,.result,.log {border:1px solid var(--rule);background:#fff;padding:22px 24px}
+.settings {display:flex;flex-direction:column;gap:14px;font-size:14px;font-weight:550}
+.row {justify-content:space-between;gap:8px}
+#reset,#export {padding:3px;color:var(--leaf);font-size:14px}
+fieldset {padding:0;margin:0;min-width:0;border:0}
+legend {padding:0 0 7px}
+.options {display:grid;grid-template-columns:repeat(4,1fr);background:#f1f4ef;border-radius:10px;padding:4px;gap:4px}
+.options label {position:relative;cursor:pointer}
+.options input {position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0}
+.options span {display:block;text-align:center;padding:6px;border-radius:7px;font:600 15px var(--mono)}
+.options input:checked+span {background:var(--ink);color:#fff}
+select {padding:6px 9px;border-radius:8px;color:var(--ink);border:1px solid #b7c8ba;background:#fff}
+output {color:var(--leaf);font:600 15px var(--mono)}
+.rangeRow input {margin-top:4px}
+.auto {gap:8px;cursor:pointer}
+.auto input {margin:0;width:18px;height:18px;accent-color:var(--leaf)}
+#edit {background:var(--ink);color:white;padding:10px}
+#edit:disabled {color:#5d7168;background:#ebf0eb}
+#edit:not(:disabled):hover {background:#20634b}
+#tip {color:var(--fog);font-size:13px;font-weight:400;min-height:2.9em;margin-top:-5px}
+.results {grid-template-columns:1fr 1fr;margin:16px 0}
+.safe {background:#e6f4dd;border-color:#c9e1bb}
+.answer {gap:16px;flex-wrap:wrap;margin:5px 0}
+.answer strong {font-variant-numeric:tabular-nums;font-size:40px;line-height:1.22;letter-spacing:-.05em}
+.answer span {padding:4px 11px;color:#205d3b;background:#c9eab9;font-size:13px;font-weight:600;border-radius:20px}
+.answer span[data-state="old"] {background:#ffead6;color:#994417}
+.answer span[data-state="wait"] {background:#edf0e9;color:#546056}
+.result p {font-size:15px;color:#39594e}
+.log ol {list-style:none;padding:0;margin:12px 0 0}
+.log li {border-top:1px solid #e8eee8;padding:9px 0;display:grid;grid-template-columns:78px auto;font-size:15px}
+.log time {font:14px/1.6 var(--mono);color:var(--leaf)}
+footer {padding:22px 0 36px;color:var(--fog);font-size:14px}
+@media (max-width:925px) {
+  .stage {grid-template-columns:minmax(0,1.3fr) minmax(314px,1fr)}
+  .board {padding:23px}
+  .lane,.transport {gap:9px}
+  .play {min-width:110px}
+  .museum {width:46%}
+}
+@media (max-width:780px) {
+  .wrap {max-width:620px}
+  .stage {grid-template-columns:1fr}
+  .settings {gap:12px}
+  #tip {min-height:0}
+  .lead {font-size:16px}
+  .result,.log {padding:18px}
+  .answer {gap:6px 12px}
+  .answer strong {font-size:34px}
+}
+@media (max-width:540px) {
+  nav {min-height:57px;gap:10px}
+  .brand {font-size:16px;gap:6px}
+  .brand svg {width:26px}
+  #back {display:none}
+  .overline {margin-top:22px}
+  .lead {margin:10px 0 16px}
+  .board,.settings,.result,.log {padding:16px;border-radius:16px}
+  .scene {align-items:end}
+  .sign h2,.status {font-size:13px}
+  .clock {font-size:47px}
+  .lanes {margin:19px 0}
+  .lane {gap:7px;font-size:13px}
+  .status {width:93px}
+  .transport {padding-top:14px;gap:9px}
+  .play {font-size:13px;gap:5px;min-width:98px}
+  #elapsed {font-size:12px}
+  .results {grid-template-columns:1fr}
+  .log li {grid-template-columns:58px auto;font-size:14px}
+  .log time {font-size:12px}
+  .log h2 {font-size:17px}
+  .stage,.results {gap:12px}
+  .results {margin:12px 0}
+}

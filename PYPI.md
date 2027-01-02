@@ -8,6 +8,10 @@ blocked it.
 Requires Python 3.11 or newer. The base package uses the standard library.
 The following examples run offline without an API key.
 
+[Try Replay Lab in a browser](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/lab/) or open **Replay Lab** in Studio
+for the same simulation offline. Set the number of readers, change the opening
+time during a review, and see which answer survives a late reply.
+
 ## Quick start
 
 For a version published on PyPI, install with
@@ -58,7 +62,7 @@ Use a separate coordinator per event loop and trust boundary. State lives
 in memory. Run only trusted handlers and plans. Saved reports can contain
 document excerpts.
 
-[Guide and examples](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.2.3/docs/guide.md) ·
-[Русская инструкция](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.2.3/README.ru.md) ·
-[Source](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/tree/v0.2.3) ·
-[MIT license](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.2.3/LICENSE)
+[Guide and examples](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.3.0/docs/guide.md) ·
+[Русская инструкция](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.3.0/README.ru.md) ·
+[Source](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/tree/v0.3.0) ·
+[MIT license](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/v0.3.0/LICENSE)

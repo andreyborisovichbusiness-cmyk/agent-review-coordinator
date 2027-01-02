@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agent-review-coordinator"
-version = "0.2.3"
+version = "0.3.0"
 description = "Coordinate concurrent agent reviews, share duplicate work and reject stale answers."
 readme = {file = "PYPI.md", content-type = "text/markdown"}
 requires-python = ">=3.11"
@@ -29,6 +29,7 @@ classifiers = [
 ]
 
 [project.urls]
+Demo = "https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/lab/"
 Homepage = "https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator"
 Repository = "https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator"
 Documentation = "https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/blob/main/docs/guide.md"
@@ -45,10 +46,13 @@ agent-coordinator = "agent_coordinator.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/agent_coordinator"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"docs/lab" = "agent_coordinator/static/lab"
+
 [tool.hatch.build.targets.sdist]
 include = [
-    "/src/agent_coordinator", "/tests/*.py", "/examples/*.md", "/examples/*.py",
-    "/examples/*.json", "/docs/*.md", "/docs/*.jpg", "/README.ru.md", "/CHANGELOG.md",
+    "/src/agent_coordinator", "/tests/*.py", "/tests/test_lab.cjs", "/examples/*.md", "/examples/*.py",
+    "/examples/*.json", "/docs/lab/*.html", "/docs/lab/*.css", "/docs/lab/*.js", "/docs/*.md", "/docs/*.jpg", "/README.ru.md", "/CHANGELOG.md",
     "/README.md", "/PYPI.md", "/SECURITY.md", "/CONTRIBUTING.md", "/start-studio.cmd",
 ]
 
