@@ -48,6 +48,10 @@ agent-coordinator studio --lang ru --open
 
 ## Примеры интеграции
 
+[Проверка Markdown перед коммитом](docs/guide.md#check-staged-markdown-before-a-commit)
+доступна из Git. Она находит ссылки-заглушки в версии, подготовленной к коммиту,
+даже если в редакторе их уже исправили.
+
 Три [примера для фреймворков](examples/frameworks.md) работают на вымышленных данных без ключа API.
 
 - [LangGraph](examples/frameworks.md#langgraph) проводит одну общую проверку для предпросмотра и экспорта.

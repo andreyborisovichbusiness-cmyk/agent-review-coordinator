@@ -80,6 +80,55 @@ availability is checked. A passing report is not proof that links work.
 The command exits with code 0 when the check completes. Adding
 `--fail-on-attention` makes this example exit with code 1.
 
+### Check staged Markdown before a commit
+
+The hook is available from the Git checkout with Python 3.11+.
+To try it once, install [pre-commit](https://pre-commit.com/) in a development
+environment. From the root of the repository you want to check, run this
+POSIX shell command after staging changes.
+
+```sh
+pre-commit try-repo https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator agent-coordinator-links
+```
+
+For repeatable use, review the revision printed by `try-repo`. Add this entry
+under `repos` in your `.pre-commit-config.yaml`, replacing the placeholder
+with that full commit ID. Run `pre-commit run agent-coordinator-links` to
+test it. Run `pre-commit install` only if you want to enable hooks on commit.
+
+```yaml
+- repo: https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator
+  rev: REPLACE_WITH_REVIEWED_COMMIT_ID
+  hooks:
+    - id: agent-coordinator-links
+      # Optional scope for this repository
+      files: '(?i)^(README\.md|docs/.*\.(md|markdown))$'
+```
+
+The first setup downloads the hook and builds an isolated environment.
+The check itself runs locally. No model, key or URL fetch is involved.
+The hook reads regular `.md` and `.markdown` files from the Git index.
+An unstaged fix will only count after `git add`. A renamed document is
+checked at its new path. Deleted paths and symlinks are ignored.
+
+If you installed this checkout with `python -m pip install .`, run
+`agent-coordinator-staged` from the repository root to check staged changes.
+Use `agent-coordinator-staged -- README.md "my guide.md"` to select index
+paths explicitly, including unchanged files. Pre-commit uses this mode
+for its filters and `--all-files`. Identical blobs share one review within
+an invocation. Reports show each affected path and its first flagged line
+without displaying the document text.
+
+- Exit 0 means no findings or no matching paths.
+- Exit 1 means a link destination is empty or looks unfinished.
+- Exit 2 means the index or a document could not be checked. Each document
+  must be nonblank UTF-8 and at most 64,000 bytes, including any BOM.
+
+The [local links check](#try-the-local-links-check) is a text heuristic.
+Literal examples in code blocks and intentional `#` targets can trigger it.
+Exclude such files in the hook configuration. It does not check whether a
+relative file, anchor or remote page exists.
+
 ### Review the staged README
 
 To review the exact staged version, rather than edits in your working

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Check [staged Markdown](docs/guide.md#check-staged-markdown-before-a-commit) locally with the optional `agent-coordinator-links` hook. It checks each distinct Git blob once per invocation and reports the affected paths.
+- Review a [single staged README](docs/guide.md#review-the-staged-readme) from a POSIX shell. Thanks to @Murtuza-Chawala (#58).
+
 ## 0.3.2
 
 - Open **Three checks** in Replay Lab to see how a missing link report blocks the editor. Restore the check or clarify the date, then step through the result offline. Four saved outcomes are checked against the Python workflow.

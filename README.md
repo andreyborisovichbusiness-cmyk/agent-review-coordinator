@@ -168,6 +168,10 @@ Remote runs require an explicit model and permission flag and can incur API fees
 
 ## Integration examples
 
+[Check staged Markdown before a commit](docs/guide.md#check-staged-markdown-before-a-commit)
+with an optional Git hook available from this checkout. It reports placeholder
+links in the index, including partially staged files.
+
 Try one of three [framework examples](examples/frameworks.md) with synthetic drafts and no API key.
 
 - [LangGraph](examples/frameworks.md#langgraph) shares one pending review between preview and export.

@@ -1,0 +1,7 @@
+- id: agent-coordinator-links
+  name: Check staged Markdown for placeholder links
+  entry: agent-coordinator-staged --
+  language: python
+  files: '(?i)\.(md|markdown)$'
+  types: [file]
+  require_serial: true
