@@ -80,6 +80,40 @@ availability is checked. A passing report is not proof that links work.
 The command exits with code 0 when the check completes. Adding
 `--fail-on-attention` makes this example exit with code 1.
 
+### Review the staged README
+
+To review the exact staged version, rather than edits in your working
+copy, run this from the repository root in a POSIX shell:
+
+```sh
+(
+  staged=$(mktemp) || exit 2
+  trap 'rm -f "$staged"' 0
+  git show :README.md > "$staged" || exit $?
+  agent-coordinator review - --checks links --fail-on-attention < "$staged"
+)
+```
+
+`git show :README.md` reads the index, so the recipe still reviews the
+old text if you have edited the working file after `git add README.md`.
+The temporary file preserves the staged bytes and keeps a failed Git
+command from being hidden by the review command's exit status. If the
+path is not staged, Git reports the error and the review does not run.
+
+Try a synthetic README in a temporary Git repository. Create it with a
+bare fragment placeholder, stage it, then correct the working file:
+
+```sh
+printf '[Guide](%s)\n' '#' > README.md
+git add README.md
+printf '[Guide](guide.md)\n' > README.md
+```
+
+The recipe reports `Missing link destination` on L1 and exits 1. Stage
+the corrected file and run it again: the review finds no matching
+placeholder and exits 0. This only checks the local link syntax; it does
+not verify that `guide.md` exists. No API key or Git hook is needed.
+
 ### Compare overlapping and sequential requests
 
 Run `python examples/request_overlap.py` from the repository root after
