@@ -168,7 +168,23 @@ class CommandTests(unittest.TestCase):
         self.file.write_bytes(b"\xff")
         self.assertEqual(invoke("review", str(self.file))[0], 2)
         self.assertEqual(invoke("review", str(self.file.parent))[0], 2)
-        self.assertEqual(invoke("studio", "--port", "-1")[0], 2)
+
+    def test_studio_port_boundaries(self):
+        with patch("agent_coordinator.studio.serve") as serve:
+            for port in ("-1", "65536"):
+                with self.subTest(port=port):
+                    code, out, err = invoke("studio", "--port", port)
+                    self.assertEqual(code, 2)
+                    self.assertEqual(out, "")
+                    self.assertIn("port must be between 0 and 65535", err)
+                    serve.assert_not_called()
+
+            for port, language in ((0, "en"), (65535, "ru")):
+                with self.subTest(port=port, language=language):
+                    serve.reset_mock()
+                    code, out, err = invoke("studio", "--port", str(port), "--lang", language)
+                    self.assertEqual((code, out, err), (0, "", ""))
+                    serve.assert_called_once_with(port, language, False)
 
     def test_benchmark_output_and_limits(self):
         self.assertIn("Coordinated", invoke("benchmark", "--rounds", "1")[1])
