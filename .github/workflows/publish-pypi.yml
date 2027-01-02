@@ -1,22 +1,22 @@
-name: Publish Agent Coordinator 0.2.3 to PyPI
+name: Publish Agent Coordinator 0.3.0 to PyPI
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Type 0.2.3 to publish the two verified release files
+        description: Type 0.3.0 to publish the two verified release files
         required: true
         type: string
 
 permissions: {}
 
 concurrency:
-  group: pypi-0.2.3
+  group: pypi-0.3.0
   cancel-in-progress: false
 
 jobs:
   publish:
-    if: github.repository == 'andreyborisovichbusiness-cmyk/agent-review-coordinator' && github.ref == 'refs/heads/main' && inputs.version == '0.2.3'
+    if: github.repository == 'andreyborisovichbusiness-cmyk/agent-review-coordinator' && github.ref == 'refs/heads/main' && inputs.version == '0.3.0'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: pypi
@@ -30,16 +30,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.2.3" --jq .object.sha)" = '5a4f30749035c2abf6f9a8bb9e913c19bd6b347d'
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.3.0" --jq .object.sha)" = 'fcd8ac513d5ad3d2bea3b364f9440f71c6a48a3b'
           mkdir dist
           cd dist
-          gh release download v0.2.3 --repo "$GITHUB_REPOSITORY" \
-            --pattern 'agent_review_coordinator-0.2.3-py3-none-any.whl' \
-            --pattern 'agent_review_coordinator-0.2.3.tar.gz'
+          gh release download v0.3.0 --repo "$GITHUB_REPOSITORY" \
+            --pattern 'agent_review_coordinator-0.3.0-py3-none-any.whl' \
+            --pattern 'agent_review_coordinator-0.3.0.tar.gz'
           test "$(find . -mindepth 1 | wc -l)" -eq 2
           sha256sum --strict --check - <<'SUMS'
-          4b21e407514fee56f49f7185aed46825b429ac02139f2993e4a439c968063dcf  agent_review_coordinator-0.2.3-py3-none-any.whl
-          903d7628ae9f4a376636f380248d71c90cb1006054e213279e85085e797190bb  agent_review_coordinator-0.2.3.tar.gz
+          c4b01cf97d4b8cfd25a43327fca1cc08897fc3da532993014d820cf6eae447ae  agent_review_coordinator-0.3.0-py3-none-any.whl
+          551a04464c31d519a2896bc25e15d10231235cf7d539b5be447ef910a6cb6145  agent_review_coordinator-0.3.0.tar.gz
           SUMS
       - name: Publish with PyPI Trusted Publishing
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
