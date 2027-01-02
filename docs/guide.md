@@ -59,6 +59,27 @@ or the end of the first placeholder. The clarity check keeps the first
 editorial marker in view. For long sentences without a marker, it shows
 the start of the trimmed line. Use the line number to inspect the original text.
 
+### Try the local links check
+
+From the repository root, use the separate synthetic fixture:
+
+```sh
+agent-coordinator review examples/local-link-check.md --checks links --json
+```
+
+In the JSON, find the row in `checks` with `reviewer: "links"`. It has
+`status: "accepted"` (the check completed) and `report.verdict: "attention"`.
+The `report.finding` is `Missing link destination`, and `report.evidence`
+lists lines L3 and L4: an empty destination and a bare `#` placeholder,
+respectively. L5 has a relative destination (`not-created.md`) and is
+not flagged, even though that file does not exist beside the fixture.
+
+The check only matches simple inline Markdown placeholder syntax. No
+destination is fetched, and no file existence, fragment validity or page
+availability is checked. A passing report is not proof that links work.
+The command exits with code 0 when the check completes; adding
+`--fail-on-attention` makes this example exit with code 1.
+
 ## Python API
 
 A reviewer is an async function accepting `(assignment, question)` and returning
