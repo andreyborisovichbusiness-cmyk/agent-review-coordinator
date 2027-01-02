@@ -163,6 +163,14 @@ Remote runs require an explicit model and permission flag and can incur API fees
 
 ## Integration examples
 
+Try one of three [framework examples](examples/frameworks.md) with synthetic drafts and no API key.
+
+- [LangGraph](examples/frameworks.md#langgraph) shares one pending review between preview and export.
+- [CrewAI](examples/frameworks.md#crewai) holds a draft until both local checks pass.
+- [AutoGen Core](examples/frameworks.md#autogen) rejects a late reply after an edit.
+
+### Project examples
+
 - [Crewplane](examples/crewplane_brief.md) checks a Markdown brief before `change.scope`. Try it on a copy or run the four-stage recipe with mock providers.
 - [VanGong](examples/vangong_review.md) replays an edit while two callers await a review. Try two artifact snapshots or exercise the API models in an in-memory table.
 
