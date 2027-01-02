@@ -36,7 +36,7 @@ Studio binds to the loopback interface and uses local rules only.
 [Download the MP4](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/media/demo.mp4) · [Transcript](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/#transcript) · [Compare call counts](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/#benchmark)
 
 For commands that use `examples/`, clone the [repository](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator) or
-extract the [source archive](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/tag/v0.3.0)
+extract the [source archive](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/tag/v0.3.1)
 and work from its top-level directory. To install from source, run
 `python -m pip install .` there. On Windows, `start-studio.cmd` starts the
 Russian interface from the checkout.
@@ -202,4 +202,4 @@ python -m unittest discover -s tests -v
 ```
 
 The optional SDK tests use an in-process transport and skip when the extra
-is absent. See [release notes](CHANGELOG.md) for the changes in version 0.3.0.
+is absent. See [release notes](CHANGELOG.md) for the changes in version 0.3.1.

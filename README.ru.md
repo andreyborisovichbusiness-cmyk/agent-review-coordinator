@@ -8,7 +8,7 @@
 
 Координатор запускает независимые проверки параллельно. Одинаковые запросы к одной версии документа могут использовать общий вызов. При смене версии или состава команды поздний ответ теряет силу.
 
-[Попробовать модель в браузере](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/lab/?lang=ru) · [Сайт проекта](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru) · [Видео за 40 секунд](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru#demo) · [Руководство](docs/guide.md) · [Версия 0.3.0](CHANGELOG.md) · [English](README.md)
+[Попробовать модель в браузере](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/lab/?lang=ru) · [Сайт проекта](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru) · [Видео за 40 секунд](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru#demo) · [Руководство](docs/guide.md) · [Версия 0.3.1](CHANGELOG.md) · [English](README.md)
 
 ## Запуск
 
@@ -26,7 +26,7 @@ agent-coordinator studio --lang ru --open
 
 [Скачать MP4](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/media/demo.mp4) · [Текст видео](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru#transcript) · [Сравнить число вызовов](https://andreyborisovichbusiness-cmyk.github.io/agent-review-coordinator/?lang=ru#benchmark)
 
-Для команд с файлами из `examples/` клонируйте [репозиторий](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator) или распакуйте [исходный архив](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/tag/v0.3.0). Выполняйте эти команды в корне проекта. Для установки из исходников используйте `python -m pip install .`. В Windows можно открыть Studio прямо из папки проекта через `start-studio.cmd`.
+Для команд с файлами из `examples/` клонируйте [репозиторий](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator) или распакуйте [исходный архив](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/releases/tag/v0.3.1). Выполняйте эти команды в корне проекта. Для установки из исходников используйте `python -m pip install .`. В Windows можно открыть Studio прямо из папки проекта через `start-studio.cmd`.
 
 [Задачи для первого вклада](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Поделиться опытом интеграции](https://github.com/andreyborisovichbusiness-cmyk/agent-review-coordinator/issues/new?template=integration.md)
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+- When a long sentence follows several short ones, the clarity excerpt now shows the beginning of the first flagged sentence. The verdict, line number and 30-word threshold stay the same. An explicit editing marker still takes priority. Thanks to @judelahage (#53).
+- Cover ambiguous dates, digit chains and date boundaries in 18 cases. Thanks to @guantalin50-svg (#52).
+- Check Russian findings, evidence and suggested edits while preserving reviewer IDs and verdicts. Thanks to @Murtuza-Chawala (#55).
+- Exercise timeout, concurrency and Studio port validation without launching a server. Thanks to @Adhithyan411 (#50) and @Murtuza-Chawala (#51).
+- Add runnable examples for LangGraph, CrewAI Flow and AutoGen Core, a reusable Markdown check for GitHub Actions, and a scanner for public documentation archives.
+
 ## 0.3.0
 
 - Compare delayed replies and duplicate requests in Replay Lab, available on the project site and offline in Studio. Edit a running scenario, scrub its timeline and export a JSON snapshot in either interface language.

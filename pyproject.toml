@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agent-review-coordinator"
-version = "0.3.0"
+version = "0.3.1"
 description = "Coordinate concurrent agent reviews, share duplicate work and reject stale answers."
 readme = {file = "PYPI.md", content-type = "text/markdown"}
 requires-python = ">=3.11"
