@@ -38,6 +38,46 @@ class CommandTests(unittest.TestCase):
         )
         self.assertEqual(invoke("review", str(self.file), "--max-calls", "2")[0], 2)
 
+    def test_review_rejects_invalid_timeout_and_limit(self):
+        cases = [
+            ("--timeout", "nan", "timeout"),
+            ("--timeout", "inf", "timeout"),
+            ("--timeout", "0", "timeout"),
+            ("--limit", "0", "limit"),
+            ("--limit", "-1", "limit"),
+        ]
+        for option, value, name in cases:
+            with self.subTest(option=option, value=value):
+                with patch("agent_coordinator.cli.review_document") as review_mock:
+                    status, out, err = invoke(
+                        "review", str(self.file), "--checks", "dates", option, value, "--json"
+                    )
+                review_mock.assert_not_called()
+                self.assertEqual(status, 2)
+                self.assertEqual(out, "")
+                self.assertIn(name, err.lower())
+                self.assertIn("positive", err.lower())
+
+        status, out, err = invoke(
+            "review",
+            str(self.file),
+            "--checks",
+            "dates",
+            "--timeout",
+            "45",
+            "--limit",
+            "1",
+            "--json",
+        )
+        self.assertEqual((status, err), (0, ""))
+        result = json.loads(out)
+        self.assertEqual(result["provider"], "local")
+        self.assertEqual(len(result["checks"]), 1)
+        check = result["checks"][0]
+        self.assertEqual(check["reviewer"], "dates")
+        self.assertEqual(check["status"], "accepted")
+        self.assertEqual(check["report"]["verdict"], "attention")
+
     def test_exit_precedence_finding_and_incomplete(self):
         accepted = {
             "name": "dates",
