@@ -70,6 +70,34 @@ class DocumentTests(unittest.IsolatedAsyncioTestCase):
         evidence = result["checks"][0]["report"]["evidence"]
         self.assertTrue(evidence.startswith("L1 · word"))
 
+    async def test_clarity_evidence_keeps_first_long_sentence_after_short_sentences(self):
+        prefix = "One short sentence. Another short sentence! Краткая заметка。 Good? " * 3
+        control = " ".join(["word"] * 30)
+        sentence = "Beginning " + " ".join(["слово"] * 30)
+        later = "Later " + " ".join(["word"] * 31)
+        doc = f"{prefix}{control}。\n   {prefix}\t\u2003{sentence}。 {later}   "
+        result = await review_document(doc, checks=["clarity"])
+        report = result["checks"][0]["report"]
+        self.assertEqual(report["verdict"], "attention")
+        self.assertEqual(report["evidence"], f"L2 · …{sentence[:140]}…")
+
+    async def test_clarity_evidence_for_short_late_sentence_has_only_leading_ellipsis(self):
+        prefix = "One short sentence. Another short sentence! " * 4
+        sentence = " ".join(["a"] * 30 + ["z"])
+        result = await review_document(f"{prefix}{sentence}", checks=["clarity"])
+        report = result["checks"][0]["report"]
+        self.assertEqual(report["verdict"], "attention")
+        self.assertEqual(report["evidence"], f"L1 · …{sentence}")
+
+    async def test_clarity_evidence_prioritizes_marker_over_long_sentence(self):
+        sentence = "Beginning " + " ".join(["word"] * 30)
+        line = f"{sentence}. {'x' * 160} TODO and FIXME"
+        marker_end = line.index("TODO") + len("TODO")
+        result = await review_document(f"  {line}  ", checks=["clarity"])
+        report = result["checks"][0]["report"]
+        self.assertEqual(report["verdict"], "attention")
+        self.assertEqual(report["evidence"], f"L1 · …{line[marker_end - 140 : marker_end]}…")
+
     async def test_date_evidence_keeps_a_date_crossing_the_excerpt_boundary(self):
         line = "x" * 135 + " 04/05/2027"
         result = await review_document(f"Intro\n{line}\nDue 4/5/27", checks=["dates"])
